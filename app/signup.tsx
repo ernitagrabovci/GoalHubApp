@@ -15,12 +15,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
+import { GoogleG } from '@/components/ui/google-g';
 import { Brand, Fonts, Semantic } from '@/constants/theme';
 import * as auth from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/errors';
+import { signInWithGoogle } from '@/lib/google-auth';
+import { GoogleUnavailableError } from '@/lib/google-signin';
 import { useLanguage } from '@/lib/i18n';
 import { scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { postAuthLanding, type SubscriptionSnapshot } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 
 /**
@@ -61,6 +65,15 @@ export default function SignupScreen() {
       return first ?? error.message;
     }
     return t('signup.errGeneric');
+  };
+
+  const googleErrorMessage = (error: unknown): string => {
+    if (error instanceof GoogleUnavailableError) return t(error.userKey);
+    if (error instanceof ApiError) {
+      if (error.status === 429) return t('signup.errTooMany');
+      return error.message;
+    }
+    return t('login.googleError');
   };
 
   const [name, setName] = useState('');
@@ -115,9 +128,39 @@ export default function SignupScreen() {
         clubName: trimmedClub,
       });
       await completeSignIn(result);
-      router.replace('/');
+      goAfterAuth(result);
     } catch (err) {
       setError(errorMessage(err));
+      setBusy(false);
+    }
+  };
+
+  // Same routing as the web's /setup/payment redirect after any sign-in. A
+  // new club has to complete a payment there before the app opens.
+  const goAfterAuth = (session: SubscriptionSnapshot, isNewAccount = false) => {
+    if (postAuthLanding(session, { isNewAccount }) === 'plans-locked') {
+      router.replace({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+    } else {
+      router.replace('/');
+    }
+  };
+
+  // The web signup page has the same Continue-with-Google button as login;
+  // one shared flow signs in an existing email or creates the account.
+  const signInWithGooglePress = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await signInWithGoogle();
+      if (!result) {
+        setBusy(false);
+        return;
+      }
+      await completeSignIn(result.session);
+      goAfterAuth(result.session, result.isNewAccount);
+    } catch (err) {
+      setError(googleErrorMessage(err));
       setBusy(false);
     }
   };
@@ -254,6 +297,24 @@ export default function SignupScreen() {
             ) : (
               <Text style={styles.primaryText}>{t('signup.submit')}</Text>
             )}
+          </Pressable>
+
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>{t('login.or')}</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <Pressable
+            style={[styles.google, busy && styles.primaryBusy]}
+            onPress={signInWithGooglePress}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel={t('signup.google')}
+            accessibilityState={{ disabled: busy, busy }}
+          >
+            <GoogleG size={18} />
+            <Text style={styles.googleText}>{t('signup.google')}</Text>
           </Pressable>
 
           <View style={styles.footer}>
@@ -394,6 +455,46 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       fontFamily: Fonts.bodyBold,
       fontSize: 16,
       color: '#FFFFFF',
+    },
+
+    dividerRow: {
+      marginTop: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+
+    dividerLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: C.frameBorder,
+    },
+
+    dividerText: {
+      fontFamily: Fonts.body,
+      fontSize: 12,
+      lineHeight: 16,
+      color: C.hintText,
+    },
+
+    google: {
+      marginTop: 14,
+      height: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      backgroundColor: C.whiteFill,
+      borderWidth: 1,
+      borderColor: C.frameBorder,
+      borderRadius: 12,
+    },
+
+    googleText: {
+      fontFamily: Fonts.bodyBold,
+      fontSize: 15,
+      lineHeight: 20,
+      color: C.textText,
     },
 
     footer: {

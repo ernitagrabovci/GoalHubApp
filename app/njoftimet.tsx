@@ -1044,8 +1044,8 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>, MO: AppColorsOf<typeof MO_
 
     sqValue: {
       fontFamily: Fonts.bodyBold,
-      fontSize: 26,
-      lineHeight: 32,
+      fontSize: 30,
+      lineHeight: 36,
       letterSpacing: -0.5,
       marginTop: 4,
     },

@@ -856,8 +856,8 @@ const createStyles = (C: AppColorsOf<typeof DashboardC>) => StyleSheet.create(sc
   statValue: {
     fontFamily: Fonts.bodyBold,
 
-    fontSize: 25,
-    lineHeight: 28,
+    fontSize: 30,
+    lineHeight: 34,
 
     letterSpacing: -0.5,
 

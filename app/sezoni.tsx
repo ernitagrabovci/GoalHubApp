@@ -1016,8 +1016,8 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>, MO: AppColorsOf<typeof MO_
 
     statValue: {
       fontFamily: Fonts.bodyBold,
-      fontSize: 14,
-      lineHeight: 17,
+      fontSize: 17,
+      lineHeight: 21,
     },
 
     statLabel: {

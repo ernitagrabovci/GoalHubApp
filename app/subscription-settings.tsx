@@ -44,6 +44,8 @@ const C_LIGHT = {
   headLine: 'rgba(100,140,190,0.25)',
 
   ok: '#08A600',
+  green: '#2E7D5B',
+  white: '#FFFFFF',
   red: '#B91C1C',
   redLine: 'rgba(224,49,49,0.35)',
 };
@@ -252,6 +254,27 @@ export default function SubscriptionSettingsScreen() {
                   left={{ label: 'Çmimi', value: priceText }}
                   right={{ label: 'Statusi', value: statusText }}
                 />
+              </View>
+            </View>
+
+            {/* ── Planet dhe pagesa ───────────────────────────── */}
+            <View style={styles.card}>
+              <View style={styles.cardHead}>
+                <Text style={styles.cardHeadText}>Planet dhe pagesa</Text>
+              </View>
+
+              <View style={styles.upgradeBody}>
+                <Text style={styles.upgradeDesc}>
+                  Zgjidh planin Professional ose Enterprise dhe paguaj përmes Paddle.
+                </Text>
+
+                <Pressable
+                  onPress={() => router.push('/pagesa-abonimit' as never)}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [styles.upgradeBtn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.upgradeBtnText}>Zgjidh planin</Text>
+                </Pressable>
               </View>
             </View>
 
@@ -486,6 +509,36 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       lineHeight: 17,
       color: C.textText,
       marginTop: 2,
+    },
+
+    /* ── Plans & payments ────────────────────────────────────── */
+    upgradeBody: {
+      paddingHorizontal: 16,
+      paddingTop: 13,
+      paddingBottom: 15,
+    },
+
+    upgradeDesc: {
+      fontFamily: Fonts.body,
+      fontSize: 11,
+      lineHeight: 15,
+      color: C.textText,
+    },
+
+    upgradeBtn: {
+      marginTop: 14,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: C.greenFill,
+      borderRadius: 10,
+    },
+
+    upgradeBtnText: {
+      fontFamily: Fonts.bodySemiBold,
+      fontSize: 13,
+      lineHeight: 18,
+      color: C.whiteText,
     },
 
     /* ── Cancel card ─────────────────────────────────────────── */

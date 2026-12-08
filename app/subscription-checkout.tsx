@@ -1,0 +1,430 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import WebView, { type WebViewMessageEvent } from 'react-native-webview';
+
+import { Text } from '@/components/dashboard/dashboard-text';
+import { AnimatedPressable } from '@/components/ui/animated-pressable';
+import { Fonts, Radius } from '@/constants/theme';
+import { ApiError } from '@/lib/api/errors';
+import { getCheckoutSessionUrl } from '@/lib/api/subscription';
+import { I, scaled } from '@/lib/responsive';
+import { useSession } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
+import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+
+/**
+ * Paddle checkout embedded from the web app. The API mints a signed URL that
+ * opens a web session and renders the plan picker; card details are entered in
+ * Paddle's own checkout inside the WebView, so no card data touches GoalHub.
+ *
+ * The web page talks back through `postMessage`: `subscription:completed`
+ * (payment accepted — poll the club until the webhook activates it),
+ * `subscription:closed` (back out) and `subscription:error`.
+ */
+
+const C_LIGHT = {
+  page: '#F7F9F8',
+  text: '#17251E',
+  gray: '#52645A',
+  hint: '#5F7268',
+
+  surface: '#FFFFFF',
+  border: '#DCE5DF',
+
+  green: '#2E7D5B',
+  greenSoft: '#E9F7EF',
+  greenLine: '#BFE3CF',
+};
+
+type Phase = 'loading' | 'error' | 'checkout' | 'activating' | 'slow';
+
+/** Webhook latency allowance: 0, 2, 5, 10, 15, 20, 25, 30 seconds. */
+const POLL_DELAYS = [0, 2000, 5000, 10000, 15000, 20000, 25000, 30000];
+
+export default function SubscriptionCheckoutScreen() {
+  const C = useAppColors(C_LIGHT);
+  const styles = usePaletteStyles(createStyles, C);
+  const router = useRouter();
+  const { isDark } = useTheme();
+  const { token, refresh, signOut } = useSession();
+  const params = useLocalSearchParams<{ plan?: string }>();
+  const plan =
+    params.plan === 'pro' || params.plan === 'enterprise' ? params.plan : undefined;
+
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [attempt, setAttempt] = useState(0);
+
+  const mountedRef = useRef(true);
+  const finishedRef = useRef(false);
+  const pollRunRef = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Mint the signed web session. The URL expires in two minutes, so it is
+  // fetched right before the WebView mounts, never cached.
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    setPhase('loading');
+    setError(null);
+    setUrl(null);
+
+    getCheckoutSessionUrl(token, plan, controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted || !mountedRef.current) return;
+        setUrl(res.url);
+        setPhase('checkout');
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || !mountedRef.current) return;
+        if (err instanceof ApiError && err.status === 401) {
+          signOut();
+          router.replace('/login');
+          return;
+        }
+        if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
+          setError(
+            'Serveri nuk e mbështet ende pagesën online. Përditëso serverin dhe provo përsëri.',
+          );
+          setPhase('error');
+          return;
+        }
+        setError(
+          err instanceof ApiError && err.status !== 0 && err.message
+            ? err.message
+            : 'Nuk mund të lidhemi me serverin. Kontrollo lidhjen.',
+        );
+        setPhase('error');
+      });
+
+    return () => controller.abort();
+  }, [token, plan, attempt, signOut, router]);
+
+  const finish = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    router.replace('/');
+  }, [router]);
+
+  // Paddle accepted the payment; the club flips to active when the webhook
+  // lands. Poll through the usual webhook latency instead of making the user
+  // stare at a dead screen.
+  const pollStatus = useCallback(async () => {
+    const run = ++pollRunRef.current;
+    for (const delay of POLL_DELAYS) {
+      if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+      if (!mountedRef.current || pollRunRef.current !== run) return;
+      try {
+        const fresh = await refresh();
+        if (!mountedRef.current || pollRunRef.current !== run) return;
+        // Only the paid status lifts the gate; a fresh club's trial verdict
+        // is already `true`, so it would otherwise finish before the webhook.
+        if (fresh?.club?.subscription_status === 'active') {
+          finish();
+          return;
+        }
+      } catch {
+        // Keep polling; a transient network error is not a verdict.
+      }
+    }
+    if (mountedRef.current && pollRunRef.current === run) setPhase('slow');
+  }, [refresh, finish]);
+
+  const handleMessage = useCallback(
+    (event: WebViewMessageEvent) => {
+      let data: { type?: string; message?: string } | null = null;
+      try {
+        data = JSON.parse(event.nativeEvent.data);
+      } catch {
+        return;
+      }
+      if (!data?.type) return;
+
+      if (data.type === 'subscription:completed') {
+        if (finishedRef.current || phase === 'activating' || phase === 'slow') return;
+        setPhase('activating');
+        pollStatus();
+        return;
+      }
+
+      // Paddle closes its overlay right after a successful payment; that
+      // `closed` must not pop the screen while activation is in progress.
+      if (data.type === 'subscription:closed') {
+        if (phase === 'activating' || phase === 'slow' || finishedRef.current) return;
+        router.back();
+        return;
+      }
+
+      if (data.type === 'subscription:error') {
+        Alert.alert('Pagesa nuk u përfundua', data.message || 'Provo përsëri.');
+      }
+    },
+    [phase, pollStatus, router],
+  );
+
+  // Paddle's overlay links the support button to `mailto:help@paddle.com`.
+  // The WebView can't render a mailto navigation and would swap the checkout
+  // for an error page, so hand non-http schemes to the OS and keep the page.
+  const handleShouldStartLoadWithRequest = useCallback((request: { url: string }) => {
+    if (/^https?:/i.test(request.url)) return true;
+    Linking.openURL(request.url).catch(() => {});
+    return false;
+  }, []);
+
+  const retry = () => setAttempt((n) => n + 1);
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Kthehu prapa"
+          style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
+        >
+          <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
+        </Pressable>
+        <View style={styles.headerText}>
+          <Text style={styles.title}>Pagesa</Text>
+          <Text style={styles.subtitle}>Checkout i sigurt nga Paddle</Text>
+        </View>
+      </View>
+
+      {phase === 'activating' || phase === 'slow' ? (
+        <View style={styles.center}>
+          <View style={styles.badge}>
+            <MaterialCommunityIcons name="check" size={I(30)} color={C.greenText} />
+          </View>
+          <Text style={styles.centerTitle}>
+            {phase === 'slow' ? 'Pagesa u pranua' : 'Po aktivizohet abonimi'}
+          </Text>
+          <Text style={styles.centerText}>
+            {phase === 'slow'
+              ? 'Aktivizimi mund të vonojë pak. Provo ta kontrollosh statusin pas disa sekondash.'
+              : 'Na duhet një moment që pagesa të konfirmohet nga Paddle.'}
+          </Text>
+
+          {phase === 'slow' ? (
+            <View style={styles.actions}>
+              <AnimatedPressable
+                style={styles.primary}
+                onPress={() => {
+                  setPhase('activating');
+                  pollStatus();
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.primaryText}>Kontrollo statusin</Text>
+              </AnimatedPressable>
+              <AnimatedPressable
+                style={styles.ghost}
+                onPress={() => router.back()}
+                accessibilityRole="button"
+              >
+                <Text style={styles.ghostText}>Mbyll</Text>
+              </AnimatedPressable>
+            </View>
+          ) : (
+            <ActivityIndicator style={styles.spinner} color={C.greenText} />
+          )}
+        </View>
+      ) : phase === 'error' ? (
+        <View style={styles.center}>
+          <MaterialCommunityIcons
+            name="alert-circle-outline"
+            size={I(34)}
+            color={C.grayText}
+          />
+          <Text style={styles.centerTitle}>Nuk mund të hapet pagesa</Text>
+          <Text style={styles.centerText}>{error}</Text>
+          <View style={styles.actions}>
+            <AnimatedPressable style={styles.primary} onPress={retry} accessibilityRole="button">
+              <Text style={styles.primaryText}>Provo përsëri</Text>
+            </AnimatedPressable>
+            <AnimatedPressable
+              style={styles.ghost}
+              onPress={() => router.back()}
+              accessibilityRole="button"
+            >
+              <Text style={styles.ghostText}>Mbyll</Text>
+            </AnimatedPressable>
+          </View>
+        </View>
+      ) : !url ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={C.greenText} />
+          <Text style={styles.centerText}>Po hapet pagesa…</Text>
+        </View>
+      ) : (
+        <WebView
+          source={{ uri: url }}
+          style={styles.web}
+          originWhitelist={['*']}
+          javaScriptEnabled
+          domStorageEnabled
+          thirdPartyCookiesEnabled
+          sharedCookiesEnabled
+          webviewDebuggingEnabled
+          setSupportMultipleWindows={false}
+          onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+          onMessage={handleMessage}
+          onError={() =>
+            setError('Nuk mund të ngarkohet pagesa. Kontrollo lidhjen me internetin.')
+          }
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.center}>
+              <ActivityIndicator color={C.greenText} />
+            </View>
+          )}
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const createStyles = (C: AppColorsOf<typeof C_LIGHT>) =>
+  StyleSheet.create(
+    scaled({
+      safe: {
+        flex: 1,
+        backgroundColor: C.pageFill,
+      },
+
+      header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingHorizontal: 18,
+        paddingTop: 6,
+        paddingBottom: 12,
+      },
+
+      backBtn: {
+        width: 36,
+        height: 36,
+        marginLeft: -6,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: Radius.sm,
+      },
+
+      headerText: {
+        flex: 1,
+      },
+
+      title: {
+        fontFamily: Fonts.bodyBold,
+        fontSize: 19,
+        lineHeight: 24,
+        letterSpacing: -0.3,
+        color: C.textText,
+      },
+
+      subtitle: {
+        fontFamily: Fonts.body,
+        fontSize: 12,
+        lineHeight: 16,
+        color: C.grayText,
+      },
+
+      web: {
+        flex: 1,
+        backgroundColor: C.pageFill,
+      },
+
+      center: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 32,
+        gap: 8,
+      },
+
+      badge: {
+        width: 64,
+        height: 64,
+        marginBottom: 6,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 32,
+        backgroundColor: C.greenSoftFill,
+        borderWidth: 1,
+        borderColor: C.greenLineBorder,
+      },
+
+      centerTitle: {
+        fontFamily: Fonts.bodyBold,
+        fontSize: 18,
+        lineHeight: 24,
+        letterSpacing: -0.3,
+        textAlign: 'center',
+        color: C.textText,
+      },
+
+      centerText: {
+        fontFamily: Fonts.body,
+        fontSize: 13,
+        lineHeight: 19,
+        textAlign: 'center',
+        color: C.grayText,
+      },
+
+      spinner: {
+        marginTop: 10,
+      },
+
+      actions: {
+        alignSelf: 'stretch',
+        marginTop: 18,
+        gap: 10,
+      },
+
+      primary: {
+        height: 50,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: C.greenFill,
+        borderWidth: 1,
+        borderColor: C.greenLineBorder,
+        borderRadius: Radius.md,
+      },
+
+      primaryText: {
+        fontFamily: Fonts.bodyBold,
+        fontSize: 15,
+        color: '#FFFFFF',
+      },
+
+      ghost: {
+        height: 46,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: Radius.md,
+      },
+
+      ghostText: {
+        fontFamily: Fonts.bodySemiBold,
+        fontSize: 14,
+        color: C.hintText,
+      },
+
+      pressed: {
+        opacity: 0.6,
+      },
+    })
+  );

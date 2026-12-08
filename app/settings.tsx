@@ -89,6 +89,12 @@ const ROWS: SettingsRow[] = [
     route: '/subscription-settings',
     roles: ['administrator'],
   },
+  {
+    icon: 'crown-outline',
+    labelKey: 'settings.plans',
+    route: '/pagesa-abonimit',
+    roles: ['administrator'],
+  },
   { icon: 'shield-account-outline', labelKey: 'settings.privacy', route: '/privacy-policy' },
   {
     icon: 'file-document-outline',

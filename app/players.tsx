@@ -860,8 +860,8 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
 
     sqValue: {
       fontFamily: Fonts.bodyBold,
-      fontSize: 17,
-      lineHeight: 21,
+      fontSize: 21,
+      lineHeight: 25,
       letterSpacing: -0.5,
       color: C.textText,
       marginTop: 2,

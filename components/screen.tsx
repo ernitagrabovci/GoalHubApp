@@ -222,8 +222,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   statValue: {
     fontFamily: Fonts.heading,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 28,
+    lineHeight: 34,
     letterSpacing: -0.5,
     fontVariant: ['tabular-nums'],
   },

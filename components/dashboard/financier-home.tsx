@@ -229,7 +229,7 @@ export function FinancierHome() {
                 labelBottom="paguar"
                 value={stats ? usd(stats.collected) : '—'}
                 color={C.greenText}
-                valueSize={16}
+                valueSize={18}
               />
 
               <View style={styles.statDivider} />
@@ -239,7 +239,7 @@ export function FinancierHome() {
                 labelBottom="papaguar"
                 value={stats ? usd(stats.pending) : '—'}
                 color={C.redText}
-                valueSize={16}
+                valueSize={18}
               />
 
               <View style={styles.statDivider} />
@@ -249,7 +249,7 @@ export function FinancierHome() {
                 labelBottom="Kritike"
                 value={stats ? String(stats.overdue) : '—'}
                 color={C.goldText}
-                valueSize={25}
+                valueSize={30}
               />
             </View>
           </View>

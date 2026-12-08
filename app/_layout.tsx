@@ -1,11 +1,16 @@
 import { NavigationBar } from 'expo-navigation-bar';
-import { Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
+import {
+  Stack,
+  ThemeProvider as NavThemeProvider,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
@@ -20,8 +25,10 @@ import {
 
 import { AppBackground } from '@/components/app-background';
 import { darkNavigationTheme, lightNavigationTheme } from '@/constants/theme';
+import { setPaymentRequiredHandler } from '@/lib/api/client';
 import { LanguageProvider } from '@/lib/i18n';
 import { SessionProvider, useSession } from '@/lib/session';
+import { needsPaymentSetup, needsSubscription } from '@/lib/subscription-access';
 import { ThemeProvider, useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -76,7 +83,30 @@ function RootContent() {
 
 function RootNavigator() {
   const { isDark } = useTheme();
-  const { status } = useSession();
+  const { status, user, club, subscriptionActive, hasSubscription } = useSession();
+  const router = useRouter();
+  const segments = useSegments();
+
+  // Every role is gated by the club's plan, not just the administrator — but
+  // only until the club sets up recurring billing; after that renewal is
+  // automatic and login must go straight home. On top of that, an
+  // administrator whose club is not `active` (the trial created at signup)
+  // stays on the plan page until the first payment completes, matching the
+  // web's /setup/payment, which has no exit.
+  const gated =
+    status === 'signedIn' &&
+    (needsSubscription({
+      subscription_active: subscriptionActive,
+      has_subscription: hasSubscription,
+      club,
+    }) ||
+      needsPaymentSetup({ user, club }));
+  // The plan picker and the Paddle checkout are the two places a gated user is
+  // allowed to be — redirecting off the checkout would cancel the payment.
+  const segment = segments[0] as string | undefined;
+  const onGateExempt = segment === 'pagesa-abonimit' || segment === 'subscription-checkout';
+  const onGateExemptRef = useRef(onGateExempt);
+  onGateExemptRef.current = onGateExempt;
 
   // Keep the splash up until the stored token has been checked, so neither the
   // login screen nor the tabs flash before we know which one the user belongs on.
@@ -85,6 +115,23 @@ function RootNavigator() {
       SplashScreen.hideAsync();
     }
   }, [status]);
+
+  // A lapsed administrator may sign in but not use the app — the web's rule.
+  // Any attempt to land anywhere else bounces back to the plan picker, so the
+  // gate cannot be navigated around.
+  useEffect(() => {
+    if (!gated || onGateExempt) return;
+    router.replace({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+  }, [gated, onGateExempt, router]);
+
+  // A 402 means the club snapshot is stale (trial just lapsed, plan cancelled).
+  useEffect(() => {
+    setPaymentRequiredHandler(() => {
+      if (onGateExemptRef.current) return;
+      router.push({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+    });
+    return () => setPaymentRequiredHandler(null);
+  }, [router]);
 
   if (status === 'loading') {
     return null;
@@ -109,10 +156,6 @@ function RootNavigator() {
         <Stack.Screen name="intro" options={{ headerShown: false }} />
         <Stack.Screen
           name="login"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="signup"
           options={{ headerShown: false }}
         />
         <Stack.Screen
@@ -170,6 +213,14 @@ function RootNavigator() {
         />
         <Stack.Screen
           name="subscription-settings"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="pagesa-abonimit"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="subscription-checkout"
           options={{ headerShown: false }}
         />
         <Stack.Screen

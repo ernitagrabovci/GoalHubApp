@@ -20,6 +20,7 @@ import { challengeTwoFactor } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/errors';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { postAuthLanding } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 
 /**
@@ -83,7 +84,11 @@ export default function TwoFactorScreen() {
     try {
       const result = await challengeTwoFactor(challengeToken, trimmed);
       await completeSignIn(result);
-      router.replace('/');
+      if (postAuthLanding(result) === 'plans-locked') {
+        router.replace({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+      } else {
+        router.replace('/');
+      }
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);

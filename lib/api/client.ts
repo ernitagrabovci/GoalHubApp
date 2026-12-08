@@ -13,6 +13,23 @@ type RequestOptions = {
 
 type ErrorBody = { message?: string; errors?: FieldErrors };
 
+/** The root navigator owns the single 402 reaction (send the admin to plans). */
+let paymentRequiredHandler: (() => void) | null = null;
+let paymentHandlerFiredAt = 0;
+
+export function setPaymentRequiredHandler(handler: (() => void) | null) {
+  paymentRequiredHandler = handler;
+}
+
+/** Many gated calls can 402 at once; only the first navigation should fire. */
+function firePaymentRequired() {
+  if (!paymentRequiredHandler) return;
+  const now = Date.now();
+  if (now - paymentHandlerFiredAt < 1500) return;
+  paymentHandlerFiredAt = now;
+  paymentRequiredHandler();
+}
+
 /**
  * Single JSON entry point for the API. Attaches the bearer token when given,
  * aborts after the timeout, and turns any non-2xx into an `ApiError`.
@@ -61,6 +78,16 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) {
     const errorBody = (data ?? {}) as ErrorBody;
+    /* 402 is the backend's subscription paywall — surface it as a paywall, not
+       a generic failure, and let the root navigator open the plan picker. */
+    if (response.status === 402) {
+      firePaymentRequired();
+      throw new ApiError(
+        'Abonimi ka skaduar ose nuk është aktiv. Zgjidh një plan për të vazhduar.',
+        402,
+        errorBody.errors,
+      );
+    }
     /* A role denial is the user's cue, not a server fault; give it copy they
        can act on instead of Laravel's "This action is unauthorized." */
     const message =

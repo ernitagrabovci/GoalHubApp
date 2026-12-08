@@ -16,13 +16,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
+import { GoogleG } from '@/components/ui/google-g';
 import { Brand, Elevation, Fonts, Radius, Semantic } from '@/constants/theme';
 import * as auth from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/errors';
+import { signInWithGoogle } from '@/lib/google-auth';
+import { GoogleUnavailableError } from '@/lib/google-signin';
 import { useLanguage } from '@/lib/i18n';
 import { Easings, Motion, useReducedMotion } from '@/lib/motion';
 import { scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { postAuthLanding } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 
 /**
@@ -57,6 +61,15 @@ function errorMessage(error: unknown, t: (key: string) => string): string {
     return error.message;
   }
   return t('login.errorGeneric');
+}
+
+function googleErrorMessage(error: unknown, t: (key: string) => string): string {
+  if (error instanceof GoogleUnavailableError) return t(error.userKey);
+  if (error instanceof ApiError) {
+    if (error.status === 429) return t('login.errorTooMany');
+    return error.message;
+  }
+  return t('login.googleError');
 }
 
 export default function LoginScreen() {
@@ -125,9 +138,40 @@ export default function LoginScreen() {
       }
 
       await completeSignIn(result);
-      router.replace('/');
+      if (postAuthLanding(result) === 'plans-locked') {
+        router.replace({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+      } else {
+        router.replace('/');
+      }
     } catch (err) {
       setError(errorMessage(err, t));
+      setBusy(false);
+    }
+  };
+
+  // Native Google sign-in — the shared flow mirrors the web's single Google
+  // entry point: existing email signs in, a new one creates the account.
+  // A cancel returns null and is silent.
+  const signInWithGooglePress = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await signInWithGoogle();
+      if (!result) {
+        setBusy(false);
+        return;
+      }
+
+      await completeSignIn(result.session);
+      const landing = postAuthLanding(result.session, { isNewAccount: result.isNewAccount });
+      if (landing === 'plans-locked') {
+        router.replace({ pathname: '/pagesa-abonimit', params: { locked: '1' } } as never);
+      } else {
+        router.replace('/');
+      }
+    } catch (err) {
+      setError(googleErrorMessage(err, t));
       setBusy(false);
     }
   };
@@ -238,6 +282,24 @@ export default function LoginScreen() {
                 ) : (
                   <Text style={styles.primaryText}>{t('login.submit')}</Text>
                 )}
+              </AnimatedPressable>
+
+              <View style={styles.dividerRow}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>{t('login.or')}</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <AnimatedPressable
+                style={[styles.google, busy && styles.primaryBusy]}
+                onPress={signInWithGooglePress}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={t('login.google')}
+                accessibilityState={{ disabled: busy, busy }}
+              >
+                <GoogleG size={18} />
+                <Text style={styles.googleText}>{t('login.google')}</Text>
               </AnimatedPressable>
 
               <View style={styles.signupRow}>
@@ -424,6 +486,47 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       fontSize: 16,
       lineHeight: 22,
       color: '#FFFFFF',
+    },
+
+    dividerRow: {
+      marginTop: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+
+    dividerLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: C.borderBorder,
+    },
+
+    dividerText: {
+      fontFamily: Fonts.body,
+      fontSize: 12,
+      lineHeight: 16,
+      color: C.hintText,
+    },
+
+    google: {
+      marginTop: 14,
+      height: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 10,
+      backgroundColor: C.surfaceFill,
+      borderWidth: 1,
+      borderColor: C.borderBorder,
+      borderRadius: Radius.md,
+      ...Elevation.sm,
+    },
+
+    googleText: {
+      fontFamily: Fonts.bodyBold,
+      fontSize: 15,
+      lineHeight: 20,
+      color: C.textText,
     },
 
     /* ── Signup link ─────────────────────────────────────────── */

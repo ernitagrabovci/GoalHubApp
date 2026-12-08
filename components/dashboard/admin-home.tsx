@@ -755,11 +755,11 @@ const createStyles = (C: AppColorsOf<typeof DashboardC>) => StyleSheet.create(sc
   },
   statValue: {
     fontFamily: Fonts.bodyBold,
-    fontSize: 22,
+    fontSize: 26,
     color: C.textText,
     letterSpacing: -0.5,
     marginTop: 2,
-    lineHeight: 25,
+    lineHeight: 30,
   },
   statFoot: {
     marginTop: 2,

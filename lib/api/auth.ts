@@ -43,6 +43,25 @@ export function challengeTwoFactor(challengeToken: string, code: string) {
   });
 }
 
+/**
+ * Google native sign-in. `credential` is a Google ID token (JWT). `login`
+ * answers 404 for an unknown email; `signup` answers 409 when that email
+ * already exists. The caller falls back between them (see `app/login.tsx`).
+ */
+export function googleLogin(credential: string) {
+  return request<SessionResponse>('/auth/google/login', {
+    method: 'POST',
+    body: { credential },
+  });
+}
+
+export function googleSignup(credential: string) {
+  return request<SessionResponse>('/auth/google/signup', {
+    method: 'POST',
+    body: { credential },
+  });
+}
+
 export function me(token: string) {
   return request<MeResponse>('/auth/me', { token });
 }

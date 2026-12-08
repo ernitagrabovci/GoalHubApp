@@ -740,8 +740,8 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
 
     statValue: {
       fontFamily: Fonts.bodyBold,
-      fontSize: 15,
-      lineHeight: 19,
+      fontSize: 18,
+      lineHeight: 22,
     },
 
     statLabel: {

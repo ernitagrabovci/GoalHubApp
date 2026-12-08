@@ -650,8 +650,8 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
     /* The amount leads, so it takes the heavier weight and size. */
     sqValue: {
       fontFamily: Fonts.bodyBold,
-      fontSize: 19,
-      lineHeight: 23,
+      fontSize: 23,
+      lineHeight: 27,
       letterSpacing: -0.4,
     },
 

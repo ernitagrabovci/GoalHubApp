@@ -21,6 +21,8 @@ export type ApiClub = {
   name: string;
   subscription_status: string | null;
   subscription_plan?: string | null;
+  /** The server's paywall verdict: on trial or paid and not expired. */
+  subscription_active?: boolean | null;
 };
 
 /** 422 responses carry `{ field: [message, ...] }`. */
@@ -31,6 +33,10 @@ export type SessionResponse = {
   token: string;
   user: ApiUser;
   club: ApiClub | null;
+  /** The club's paywall verdict — on trial or paid and not expired. */
+  subscription_active?: boolean | null;
+  /** The club has recurring billing set up, so Paddle renews the plan itself. */
+  has_subscription?: boolean | null;
 };
 
 /** A correct password on a 2FA account — no token until the code is checked. */
@@ -47,6 +53,10 @@ export type LoginResponse = SessionResponse | TwoFactorChallengeResponse;
 export type MeResponse = {
   user: ApiUser;
   club: ApiClub | null;
+  /** The club's paywall verdict — on trial or paid and not expired. */
+  subscription_active?: boolean | null;
+  /** The club has recurring billing set up, so Paddle renews the plan itself. */
+  has_subscription?: boolean | null;
 };
 
 /** `GET /auth/two-factor/status`. */
