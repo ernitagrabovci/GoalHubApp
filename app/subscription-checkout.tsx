@@ -13,6 +13,7 @@ import { ApiError } from '@/lib/api/errors';
 import { getCheckoutSessionUrl } from '@/lib/api/subscription';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { needsPaymentSetup, needsSubscription } from '@/lib/subscription-access';
 import { useTheme } from '@/lib/theme';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 
@@ -50,7 +51,16 @@ export default function SubscriptionCheckoutScreen() {
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
   const { isDark } = useTheme();
-  const { token, refresh, signOut } = useSession();
+  const {
+    token,
+    user,
+    club,
+    subscriptionActive,
+    hasSubscription,
+    status,
+    refresh,
+    signOut,
+  } = useSession();
   const params = useLocalSearchParams<{ plan?: string }>();
   const plan =
     params.plan === 'pro' || params.plan === 'enterprise' ? params.plan : undefined;
@@ -59,10 +69,30 @@ export default function SubscriptionCheckoutScreen() {
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [paymentAccepted, setPaymentAccepted] = useState(false);
 
   const mountedRef = useRef(true);
   const finishedRef = useRef(false);
+  const activatingRef = useRef(false);
   const pollRunRef = useRef(0);
+
+  // The root navigator keeps a gated club off every screen; leaving only once
+  // the session itself reports the club paid avoids racing its redirect (which
+  // would bounce us to the plan picker right after a successful checkout).
+  const gated =
+    status === 'signedIn' &&
+    (needsSubscription({
+      subscription_active: subscriptionActive,
+      has_subscription: hasSubscription,
+      club,
+    }) ||
+      needsPaymentSetup({ user, club }));
+
+  useEffect(() => {
+    if (!paymentAccepted || gated || finishedRef.current) return;
+    finishedRef.current = true;
+    router.replace('/');
+  }, [paymentAccepted, gated, router]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -111,12 +141,6 @@ export default function SubscriptionCheckoutScreen() {
     return () => controller.abort();
   }, [token, plan, attempt, signOut, router]);
 
-  const finish = useCallback(() => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    router.replace('/');
-  }, [router]);
-
   // Paddle accepted the payment; the club flips to active when the webhook
   // lands. Poll through the usual webhook latency instead of making the user
   // stare at a dead screen.
@@ -131,7 +155,7 @@ export default function SubscriptionCheckoutScreen() {
         // Only the paid status lifts the gate; a fresh club's trial verdict
         // is already `true`, so it would otherwise finish before the webhook.
         if (fresh?.club?.subscription_status === 'active') {
-          finish();
+          setPaymentAccepted(true);
           return;
         }
       } catch {
@@ -139,7 +163,7 @@ export default function SubscriptionCheckoutScreen() {
       }
     }
     if (mountedRef.current && pollRunRef.current === run) setPhase('slow');
-  }, [refresh, finish]);
+  }, [refresh]);
 
   const handleMessage = useCallback(
     (event: WebViewMessageEvent) => {
@@ -152,7 +176,11 @@ export default function SubscriptionCheckoutScreen() {
       if (!data?.type) return;
 
       if (data.type === 'subscription:completed') {
-        if (finishedRef.current || phase === 'activating' || phase === 'slow') return;
+        // The messages are native events, so a second one can arrive before
+        // React re-renders `phase`; a ref keeps this one-shot and lets the
+        // close guard below see the activation immediately.
+        if (activatingRef.current || finishedRef.current) return;
+        activatingRef.current = true;
         setPhase('activating');
         pollStatus();
         return;
@@ -161,7 +189,7 @@ export default function SubscriptionCheckoutScreen() {
       // Paddle closes its overlay right after a successful payment; that
       // `closed` must not pop the screen while activation is in progress.
       if (data.type === 'subscription:closed') {
-        if (phase === 'activating' || phase === 'slow' || finishedRef.current) return;
+        if (activatingRef.current || finishedRef.current) return;
         router.back();
         return;
       }
@@ -170,7 +198,7 @@ export default function SubscriptionCheckoutScreen() {
         Alert.alert('Pagesa nuk u përfundua', data.message || 'Provo përsëri.');
       }
     },
-    [phase, pollStatus, router],
+    [pollStatus, router],
   );
 
   // Paddle's overlay links the support button to `mailto:help@paddle.com`.

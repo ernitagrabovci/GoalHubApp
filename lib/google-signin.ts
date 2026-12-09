@@ -1,5 +1,4 @@
-import Constants, { ExecutionEnvironment } from 'expo-constants';
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from '@/lib/api/config';
 
@@ -26,11 +25,15 @@ export class GoogleUnavailableError extends Error {
  * importing it would crash — never loads it.
  */
 export async function getGoogleIdToken(): Promise<string | null> {
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
-    throw new GoogleUnavailableError('login.googleUnavailable');
-  }
   if (!GOOGLE_WEB_CLIENT_ID) {
     throw new GoogleUnavailableError('login.googleNotConfigured');
+  }
+
+  // The module is only linked in a build that includes it. Under Expo's async
+  // require a missing module is reported as a fatal error via ErrorUtils rather
+  // than thrown, so probe the registry before importing it.
+  if (TurboModuleRegistry.get('RNGoogleSignin') == null) {
+    throw new GoogleUnavailableError('login.googleUnavailable');
   }
 
   const { GoogleSignin, statusCodes, isErrorWithCode } = await import(
