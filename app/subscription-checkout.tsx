@@ -88,11 +88,19 @@ export default function SubscriptionCheckoutScreen() {
     }) ||
       needsPaymentSetup({ user, club }));
 
+  // First-time users pay right after they sign in. Once the webhook confirms
+  // the plan, end the session and return to the login screen instead of
+  // re-entering the app on a half-refreshed session.
   useEffect(() => {
     if (!paymentAccepted || gated || finishedRef.current) return;
     finishedRef.current = true;
-    router.replace('/');
-  }, [paymentAccepted, gated, router]);
+    signOut();
+  }, [paymentAccepted, gated, signOut]);
+
+  useEffect(() => {
+    if (!finishedRef.current || status !== 'signedOut') return;
+    router.replace('/login');
+  }, [status, router]);
 
   useEffect(() => {
     mountedRef.current = true;
