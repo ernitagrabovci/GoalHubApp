@@ -23,6 +23,7 @@ export function BoardSelect({ value, options, onChange, placeholder }: Props) {
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
+        hitSlop={{ top: 4, bottom: 4 }}
         style={({ pressed }) => [styles.field, pressed && styles.pressed]}
       >
         <Text style={styles.value} numberOfLines={1}>
@@ -46,6 +47,7 @@ export function BoardSelect({ value, options, onChange, placeholder }: Props) {
                   onChange(o.value);
                   setOpen(false);
                 }}
+                hitSlop={{ top: 4, bottom: 4 }}
                 style={[styles.option, active && styles.optionActive]}
               >
                 <Text

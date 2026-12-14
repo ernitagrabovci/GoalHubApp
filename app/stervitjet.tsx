@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -81,9 +80,6 @@ const STATUS_OPTIONS: FilterOption[] = [
   { label: 'Pret regjistrim', value: 'pending' },
 ];
 
-/* The squad these sessions belong to — shown as the page subtitle. */
-const TEAM = 'Ekipi i Parë';
-
 const STATUS_TONE = (C: AppColorsOf<typeof C_LIGHT>): Record<TrainingRow['status'], string> => ({
   'Prezenca u regjistrua': C.green,
   'Pret regjistrim': C.orange,
@@ -115,7 +111,7 @@ export default function TrainingListScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const [trainings, setTrainings] = useState<TrainingRow[]>([]);
   /* The raw rows behind the list — they tell the form which slots are taken. */
@@ -243,7 +239,6 @@ export default function TrainingListScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -269,7 +264,7 @@ export default function TrainingListScreen() {
                   Lista e stërvitjeve
                 </Text>
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  {trainings[0]?.team ?? TEAM}
+                  {trainings[0]?.team ?? club?.name ?? ''}
                 </Text>
               </View>
             </View>

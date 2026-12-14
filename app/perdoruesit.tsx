@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -270,8 +269,6 @@ const ROLES = ['Administrator', 'Trajner', 'Lojtar', 'Prind', 'Financier'];
 /** Creating a player goes through the player form (squad record + first fee),
     so the create picker offers only the staff roles. */
 const CREATE_ROLES = ROLES.filter((r) => r !== 'Lojtar');
-
-const TEAMS = ['Ekipi i Parë', 'U21', 'U19', 'U17', 'U15', 'U13'];
 
 const STATUSES: User['status'][] = ['Aktiv', 'Joaktiv'];
 
@@ -579,8 +576,7 @@ function EditUserModal({
   const cardW = Math.min(width - 24, 360);
   const maxBody = Math.max(280, height - 187);
 
-  /* Real teams when they load, the standing list otherwise. */
-  const teamOptions = [NO_TEAM, ...(teams.length ? teams.map((t) => t.name) : TEAMS)];
+  const teamOptions = [NO_TEAM, ...teams.map((t) => t.name)];
 
   const [fullName, setFullName] = useState(member.name);
   const [email, setEmail] = useState(member.email ?? '');
@@ -1067,7 +1063,6 @@ export default function UsersListScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -1088,7 +1083,7 @@ export default function UsersListScreen() {
                   Lista e përdoruesve
                 </Text>
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  144 përdorues gjithsej në platformë
+                  {allUsers?.length ?? 0} përdorues gjithsej në platformë
                 </Text>
               </View>
             </View>

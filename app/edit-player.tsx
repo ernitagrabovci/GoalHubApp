@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -31,6 +31,7 @@ function initialsOf(name: string) {
 const C_LIGHT = {
   error: '#52645A',
   green: '#2E7D5B',
+  text: '#17251E',
 };
 
 export default function EditPlayerScreen() {
@@ -44,6 +45,8 @@ export default function EditPlayerScreen() {
   const hasId = id != null && !Number.isNaN(id);
 
   const [player, setPlayer] = useState<ApiPlayer | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!token || !hasId || id == null) return;
@@ -52,6 +55,7 @@ export default function EditPlayerScreen() {
     getPlayer(token, id, controller.signal)
       .then((res) => {
         if (controller.signal.aborted) return;
+        setError(null);
         setPlayer(res.data);
       })
       .catch((err) => {
@@ -59,17 +63,44 @@ export default function EditPlayerScreen() {
         if (err instanceof ApiError && err.status === 401) {
           signOut();
           router.replace('/login');
+          return;
         }
+        setError(
+          err instanceof ApiError && err.status === 0
+            ? 'Nuk mund të lidhemi me serverin. Kontrollo lidhjen.'
+            : 'Lojtari nuk mund të ngarkohet.',
+        );
       });
 
     return () => controller.abort();
-  }, [token, hasId, id, signOut, router]);
+  }, [token, hasId, id, signOut, router, attempt]);
 
   if (!hasId) {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.center}>
           <Text style={[styles.errorText, { color: C.errorText }]}>Lojtari nuk u gjet.</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.center}>
+          <Text style={[styles.errorText, { color: C.errorText }]}>{error}</Text>
+          <Pressable
+            onPress={() => {
+              setError(null);
+              setAttempt((n) => n + 1);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Provo përsëri"
+            style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+          >
+            <Text style={[styles.retryText, { color: C.greenText }]}>Provo përsëri</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -109,10 +140,31 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
+    gap: 14,
   },
 
   errorText: {
     fontFamily: Fonts.body,
     fontSize: 14,
+    textAlign: 'center',
+  },
+
+  retry: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(46,125,91,0.5)',
+  },
+
+  retryText: {
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 13,
+  },
+
+  pressed: {
+    opacity: 0.7,
   },
 });

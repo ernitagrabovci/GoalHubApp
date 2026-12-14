@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -45,7 +44,7 @@ const SEASON_YEAR = '2026';
 
 const INFO_LABELS = ['Ekipi', 'Fiziku', 'Taktikat', 'Stabilitet'];
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 /** "AUG" → "Aug" for the readable date line. */
 function monthName(mon: string): string {
@@ -54,9 +53,9 @@ function monthName(mon: string): string {
 }
 
 /** "U21 Superliga e Kosovës" belongs to U21; the senior league has no prefix. */
-function teamFromComp(comp: string): string {
+function teamFromComp(comp: string, clubName: string): string {
   const match = /^(U\d{2})\b/.exec(comp);
-  return match ? match[1] : 'Ekipi i Parë';
+  return match ? match[1] : clubName;
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -147,7 +146,7 @@ export default function MatchViewScreen() {
   const title = away ? `${home} - ${away}` : home;
 
   const values = [
-    match?.team?.name ?? teamFromComp(comp),
+    match?.team?.name ?? teamFromComp(comp, user?.club || '—'),
     match?.venue ?? params.venue ?? '',
     comp,
     match
@@ -196,7 +195,6 @@ export default function MatchViewScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

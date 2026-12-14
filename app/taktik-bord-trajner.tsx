@@ -216,11 +216,15 @@ export default function TacticalBoardScreen() {
   // guard stays in charge; if the page has no such button we close the screen.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      webRef.current?.injectJavaScript(BACK_SCRIPT);
+      if (webRef.current) {
+        webRef.current.injectJavaScript(BACK_SCRIPT);
+      } else {
+        leave();
+      }
       return true;
     });
     return () => sub.remove();
-  }, []);
+  }, [leave]);
 
   const handleMessage = useCallback(
     (event: WebViewMessageEvent) => {

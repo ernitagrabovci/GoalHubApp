@@ -44,7 +44,12 @@ export function StatBar({
         <Text style={styles.barLabel}>{label}</Text>
         <Text style={[styles.barValue, { color: accent }]}>{display ?? value}</Text>
       </View>
-      <View style={styles.barTrack}>
+      <View
+        style={styles.barTrack}
+        accessibilityRole="progressbar"
+        accessibilityLabel={label}
+        accessibilityValue={{ min: 0, max, now: value }}
+      >
         <Animated.View
           style={[
             styles.barFill,
@@ -88,7 +93,12 @@ export function Ring({
   const center = size / 2;
 
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
+    >
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle
           cx={center}
@@ -159,7 +169,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   ringSubText: {
     fontFamily: Fonts.bodyMedium,
-    fontSize: 9,
+    fontSize: 10,
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: colors.textMuted,

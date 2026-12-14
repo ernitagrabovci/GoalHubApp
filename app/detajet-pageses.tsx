@@ -1,7 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as DocumentPicker from 'expo-document-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -278,7 +277,6 @@ export default function PaymentDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -304,7 +302,13 @@ export default function PaymentDetailScreen() {
                   {name}
                 </Text>
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  {team} · Sulmues · Periudha {fee ? dmy(fee.month) : '—'}
+                  {[
+                    team,
+                    profile?.position ? positionLabel(profile.position) : null,
+                    `Periudha ${fee ? dmy(fee.month) : '—'}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Text>
               </View>
             </View>

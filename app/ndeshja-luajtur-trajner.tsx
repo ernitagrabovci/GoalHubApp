@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,20 +41,20 @@ const C_LIGHT = {
   cardGreen: 'rgba(158,253,134,0.20)',
 };
 
-const INFO_LABELS = ['Kundershtari', 'Gara', 'Data', 'Vendodhja'];
+const INFO_LABELS = ['Kundërshtari', 'Gara', 'Data', 'Vendodhja'];
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 type ColKey = 'goals' | 'assists' | 'minutes' | 'yellow' | 'red' | 'nota';
 
 const COLS: { key: ColKey | 'name'; label: string; width: number }[] = [
   { key: 'name', label: 'Lojtari', width: 118 },
-  { key: 'goals', label: '⚽ Gola', width: 58 },
-  { key: 'assists', label: '🅰️ Asiste', width: 64 },
-  { key: 'minutes', label: '⏱ Minuta', width: 62 },
-  { key: 'yellow', label: '🟨 Karton', width: 62 },
-  { key: 'red', label: '🟥 Karton', width: 62 },
-  { key: 'nota', label: '⭐ Nota', width: 58 },
+  { key: 'goals', label: 'Gola', width: 58 },
+  { key: 'assists', label: 'Asiste', width: 64 },
+  { key: 'minutes', label: 'Minuta', width: 62 },
+  { key: 'yellow', label: 'K. verdhë', width: 62 },
+  { key: 'red', label: 'K. kuq', width: 62 },
+  { key: 'nota', label: 'Nota', width: 58 },
 ];
 
 type StatRow = {
@@ -173,7 +172,6 @@ export default function TrainerPlayedMatchScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

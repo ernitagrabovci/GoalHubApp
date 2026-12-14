@@ -69,12 +69,15 @@ export function DeleteAccountModal({
   };
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible animationType="fade" onRequestClose={() => {
+        if (!saving) onClose();
+      }}>
       <View style={styles.ovWrap}>
         <BlurView style={styles.ovFill} intensity={45} tint="dark" />
         <Pressable
           style={[styles.ovFill, styles.ovDim]}
-          onPress={onClose}
+          onPress={() => !saving && onClose()}
+          disabled={saving}
           accessibilityRole="button"
           accessibilityLabel="Mbylle dritaren"
         />
@@ -97,7 +100,6 @@ export function DeleteAccountModal({
               secureTextEntry
               autoCapitalize="none"
               autoCorrect={false}
-              allowFontScaling={false}
               placeholder="••••••••"
               placeholderTextColor={C.grayText}
               accessibilityLabel="Fjalëkalimi"
@@ -172,7 +174,7 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       backgroundColor: C.whiteFill,
       borderWidth: 1,
       borderColor: C.redBorder,
-      borderRadius: 6,
+      borderRadius: 12,
       overflow: 'hidden',
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 5 },

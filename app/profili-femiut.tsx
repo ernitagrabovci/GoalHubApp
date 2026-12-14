@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -155,7 +154,7 @@ export default function ChildProfileScreen() {
   const name = player?.name ?? params.name ?? 'Fëmija';
   const team = player?.team?.name ?? params.team ?? '—';
   const nr = player?.jersey_number != null ? String(player.jersey_number) : params.nr ?? '';
-  const pos = player?.position ? positionLabel(player.position) : params.pos ?? 'Sulmues';
+  const pos = player?.position ? positionLabel(player.position) : params.pos ?? '—';
 
   // Season totals shown in the identity card.
   const stats = [
@@ -213,7 +212,6 @@ export default function ChildProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -271,7 +269,7 @@ export default function ChildProfileScreen() {
                       {name}
                     </Text>
                     <Text style={styles.playerSub} numberOfLines={1}>
-                      Nr.{nr} {pos}
+                      {[nr ? `Nr.${nr}` : null, pos].filter(Boolean).join(' ')}
                     </Text>
                     <Text style={styles.playerTeam} numberOfLines={1}>
                       {team}

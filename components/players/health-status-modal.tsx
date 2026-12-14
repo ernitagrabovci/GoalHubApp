@@ -87,12 +87,15 @@ export function HealthStatusModal({
   };
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={() => {
+        if (!saving) onClose();
+      }}>
       <View style={styles.ovWrap}>
         <BlurView style={styles.ovFill} intensity={45} tint="dark" />
         <Pressable
           style={[styles.ovFill, styles.ovDim]}
-          onPress={onClose}
+          onPress={() => !saving && onClose()}
+          disabled={saving != null}
           accessibilityRole="button"
           accessibilityLabel="Mbylle dritaren"
         />

@@ -106,7 +106,9 @@ function RootNavigator() {
   const segment = segments[0] as string | undefined;
   const onGateExempt = segment === 'pagesa-abonimit' || segment === 'subscription-checkout';
   const onGateExemptRef = useRef(onGateExempt);
-  onGateExemptRef.current = onGateExempt;
+  useEffect(() => {
+    onGateExemptRef.current = onGateExempt;
+  }, [onGateExempt]);
 
   // Keep the splash up until the stored token has been checked, so neither the
   // login screen nor the tabs flash before we know which one the user belongs on.

@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,9 +43,9 @@ const C_LIGHT = {
 
 const SEASON_YEAR = '2026';
 
-const INFO_LABELS = ['Kundershtari', 'Gara', 'Data', 'Vendodhja'];
+const INFO_LABELS = ['Kundërshtari', 'Gara', 'Data', 'Vendodhja'];
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 /** "AUG" → "Aug" for the route-param fallback. */
 function monthName(mon: string): string {
@@ -72,7 +71,7 @@ export default function TrainerMatchViewScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -112,9 +111,10 @@ export default function TrainerMatchViewScreen() {
   const away = match?.opponent ?? params.away ?? '';
   const comp = match?.competition ?? params.comp ?? '';
   const title = away ? `${home} - ${away}` : home;
+  const clubName = club?.name ?? '';
 
-  /* The side we are not: the fixture is always listed with Prishtina in it. */
-  const rival = match?.opponent ?? (home.includes('Prishtina') ? away : home);
+  /* The side we are not: the fixture lists the club alongside its opponent. */
+  const rival = match?.opponent ?? (clubName && home.includes(clubName) ? away : home);
 
   const fallbackDate = `${params.day ?? ''} ${monthName(params.mon ?? '')} ${SEASON_YEAR}`.trim();
   const dateLine = match
@@ -143,7 +143,6 @@ export default function TrainerMatchViewScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

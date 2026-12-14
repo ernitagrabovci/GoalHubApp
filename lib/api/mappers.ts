@@ -47,5 +47,7 @@ export function toSessionUser(apiUser: ApiUser, club: ApiClub | null): SessionUs
     club: club?.name ?? '',
     subtitle: meta.subtitle,
     color: meta.color,
+    language:
+      apiUser.language === 'sq' || apiUser.language === 'en' ? apiUser.language : undefined,
   };
 }

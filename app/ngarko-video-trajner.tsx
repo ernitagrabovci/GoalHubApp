@@ -1,7 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -78,6 +77,7 @@ export default function UploadVideoScreen() {
   const [teams, setTeams] = useState<ApiTeam[]>([]);
   const [file, setFile] = useState<PickedFile | null>(null);
   const [saving, setSaving] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   /* Which picker is unrolled, or null when all three are shut. */
@@ -108,17 +108,26 @@ export default function UploadVideoScreen() {
 
   /* A clip is picked from the media library; only mp4 renders as `Video`. */
   const pickVideo = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['videos'],
-      allowsMultipleSelection: false,
-    });
-    if (res.canceled || !res.assets?.[0]) return;
-    const asset = res.assets[0];
-    setFile({
-      uri: asset.uri,
-      name: asset.fileName ?? 'video.mp4',
-      mimeType: asset.mimeType ?? 'video/mp4',
-    });
+    if (picking || saving) return;
+    setPicking(true);
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['videos'],
+        allowsMultipleSelection: false,
+      });
+      if (res.canceled || !res.assets?.[0]) return;
+      const asset = res.assets[0];
+      setFile({
+        uri: asset.uri,
+        name: asset.fileName ?? 'video.mp4',
+        mimeType: asset.mimeType ?? 'video/mp4',
+      });
+      setError(null);
+    } catch {
+      setError('Nuk mund të hapet galeria. Provo përsëri.');
+    } finally {
+      setPicking(false);
+    }
   };
 
   const save = () => {
@@ -166,7 +175,6 @@ export default function UploadVideoScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -311,6 +319,7 @@ export default function UploadVideoScreen() {
               <View style={styles.body}>
                 <Pressable
                   onPress={pickVideo}
+                  disabled={picking || saving}
                   accessibilityRole="button"
                   accessibilityLabel="Ngarko skedarin"
                   style={({ pressed }) => [styles.upload, pressed && styles.pressed]}

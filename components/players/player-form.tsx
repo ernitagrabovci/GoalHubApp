@@ -1,8 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -73,14 +80,18 @@ export function PlayerForm({
   const router = useRouter();
   const { token, signOut } = useSession();
 
-  const [plan, setPlan] = useState<'nxenes' | 'kontraktual'>('nxenes');
-  const [cycle, setCycle] = useState<'fillimit' | 'muajit'>('fillimit');
+  const [plan, setPlan] = useState<'nxenes' | 'kontraktual'>(
+    player?.contract_type === 'kontraktual' ? 'kontraktual' : 'nxenes',
+  );
+  const [cycle, setCycle] = useState<'fillimit' | 'muajit'>(
+    player?.billing_cycle === 'calendar_month' ? 'muajit' : 'fillimit',
+  );
 
   /* Personal data */
   const [name, setName] = useState(player?.name ?? '');
   const [email, setEmail] = useState(player?.email ?? '');
   const [dateOfBirth, setDateOfBirth] = useState<DateParts>(parseDateParts(player?.date_of_birth));
-  const [nationality, setNationality] = useState('');
+  const [nationality, setNationality] = useState(player?.nationality ?? '');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
 
@@ -92,9 +103,13 @@ export function PlayerForm({
   const [teamId, setTeamId] = useState<number | null>(player?.team?.id ?? null);
   const [contractStart, setContractStart] = useState<DateParts>(parseDateParts(player?.contract_start));
   const [contractEnd, setContractEnd] = useState<DateParts>(parseDateParts(player?.contract_end));
-  const [ffkLicense, setFfkLicense] = useState('');
-  const [monthlyAmount, setMonthlyAmount] = useState('30');
-  const [paymentDeadlineDays, setPaymentDeadlineDays] = useState('10');
+  const [ffkLicense, setFfkLicense] = useState(player?.ffk_license ?? '');
+  const [monthlyAmount, setMonthlyAmount] = useState(
+    player?.monthly_amount != null ? String(player.monthly_amount) : '30',
+  );
+  const [paymentDeadlineDays, setPaymentDeadlineDays] = useState(
+    player?.payment_deadline_days != null ? String(player.payment_deadline_days) : '10',
+  );
 
   /* Reference data for the selectors */
   const [teams, setTeams] = useState<ApiTeam[]>([]);
@@ -255,7 +270,6 @@ export function PlayerForm({
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -592,7 +606,7 @@ export function PlayerForm({
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.btn, styles.btnCancel, pressed && styles.pressed]}
               >
-                <Text style={styles.btnText}>Anulo</Text>
+                <Text style={styles.btnCancelText}>Anulo</Text>
               </Pressable>
               <Pressable
                 onPress={save}
@@ -639,12 +653,29 @@ function Select<T extends string | number>({
 }) {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
+  const { width: windowWidth } = useWindowDimensions();
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, height: 0 });
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    anchorRef.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({ x, y, width, height });
+      setOpen(true);
+    });
+  };
+
+  const menuWidth = Math.min(Math.max(anchor.width, 160), windowWidth - 16);
+  const menuLeft = Math.max(8, Math.min(anchor.x, windowWidth - menuWidth - 8));
 
   return (
-    <View style={styles.selWrap}>
+    <View ref={anchorRef} collapsable={false} style={styles.selWrap}>
       <Pressable
-        onPress={() => setOpen((v) => !v)}
+        onPress={toggle}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ expanded: open }}
@@ -656,33 +687,53 @@ function Select<T extends string | number>({
         <MaterialCommunityIcons name="chevron-down" size={I(15)} color={C.grayText} />
       </Pressable>
 
-      {open ? (
-        <View style={styles.selOpts}>
-          {options.map((o) => {
-            const active = o.label === value;
-            return (
-              <Pressable
-                key={String(o.value)}
-                onPress={() => {
-                  onSelect(o.value);
-                  setOpen(false);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={o.label}
-                accessibilityState={{ selected: active }}
-                style={[styles.selOpt, active && styles.selOptActive]}
-              >
-                <Text
-                  style={[styles.selOptText, active && styles.selOptTextActive]}
-                  numberOfLines={1}
-                >
-                  {o.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+      <Modal
+        transparent
+        visible={open}
+        animationType="none"
+        onRequestClose={() => setOpen(false)}
+      >
+        <View style={styles.selOverlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Mbylle listën"
+          />
+          <View
+            style={[
+              styles.selOpts,
+              { left: menuLeft, top: anchor.y + anchor.height + 2, width: menuWidth },
+            ]}
+          >
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {options.map((o) => {
+                const active = o.label === value;
+                return (
+                  <Pressable
+                    key={String(o.value)}
+                    onPress={() => {
+                      onSelect(o.value);
+                      setOpen(false);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={o.label}
+                    accessibilityState={{ selected: active }}
+                    style={[styles.selOpt, active && styles.selOptActive]}
+                  >
+                    <Text
+                      style={[styles.selOptText, active && styles.selOptTextActive]}
+                      numberOfLines={1}
+                    >
+                      {o.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
         </View>
-      ) : null}
+      </Modal>
     </View>
   );
 }
@@ -1009,15 +1060,15 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
     /* Holds the control while its option list floats beneath it. */
     selWrap: {
       position: 'relative',
-      zIndex: 40,
+    },
+
+    selOverlay: {
+      flex: 1,
     },
 
     selOpts: {
       position: 'absolute',
-      top: 46,
-      left: 0,
-      right: 0,
-      zIndex: 40,
+      maxHeight: 320,
       elevation: 12,
       backgroundColor: C.whiteFill,
       borderWidth: 1,
@@ -1194,7 +1245,15 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
     },
 
     btnCancel: {
-      backgroundColor: C.redFill,
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: C.inputBorder,
+    },
+
+    btnCancelText: {
+      fontFamily: Fonts.bodyBold,
+      fontSize: 14,
+      color: C.textText,
     },
 
     btnConfirm: {

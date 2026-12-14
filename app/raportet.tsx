@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -88,7 +87,7 @@ const COLS: Col[] = [
   { key: 'min', label: 'Min', width: 44 },
   { key: 'kv', label: 'KV', width: 34 },
   { key: 'kk', label: 'KK', width: 34 },
-  { key: 'prani', label: 'Prani', width: 64 },
+  { key: 'prani', label: 'Prania', width: 64 },
   { key: 'vler', label: 'Vlerësimi', width: 68 },
 ];
 
@@ -303,7 +302,6 @@ export default function ReportsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

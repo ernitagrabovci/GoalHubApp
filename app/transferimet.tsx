@@ -1,8 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -80,7 +79,6 @@ export default function TransferimetScreen() {
 
   const [playerId, setPlayerId] = useState<number | null>(null);
   const [teamId, setTeamId] = useState<number | null>(null);
-  const [reason, setReason] = useState('');
   const [openPick, setOpenPick] = useState<'player' | 'team' | null>(null);
 
   const [saving, setSaving] = useState(false);
@@ -162,7 +160,6 @@ export default function TransferimetScreen() {
         setSuccess('Lojtari u transferua me sukses.');
         setPlayerId(null);
         setTeamId(null);
-        setReason('');
         setReloadKey((k) => k + 1);
       })
       .catch((err) => {
@@ -186,7 +183,6 @@ export default function TransferimetScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -327,15 +323,7 @@ export default function TransferimetScreen() {
                 </View>
 
                 <View style={[styles.formRow, styles.formRowEnd]}>
-                  <View style={styles.formCol}>
-                    <Text style={styles.label}>Arsye:</Text>
-                    <TextInput
-                      style={styles.input}
-                      placeholderTextColor={C.grayText}
-                      value={reason}
-                      onChangeText={setReason}
-                    />
-                  </View>
+                  <View style={styles.formCol} />
                   <View style={[styles.formCol, styles.formColEnd]}>
                     <Pressable
                       onPress={submit}

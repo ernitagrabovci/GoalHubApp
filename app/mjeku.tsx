@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -46,9 +45,6 @@ const C_LIGHT = {
 };
 
 /* ── Injury log ────────────────────────────────────────────────────── */
-
-/* The squad this page covers — shown as the page subtitle. */
-const TEAM = 'Ekipi i Parë';
 
 const STATUS_TONE = (C: AppColorsOf<typeof C_LIGHT>): Record<string, string> => ({
   'I lënduar': C.red,
@@ -104,7 +100,7 @@ export default function DoctorScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const [injuries, setInjuries] = useState<InjuryRow[]>([]);
   const [squad, setSquad] = useState<ApiPlayer[]>([]);
@@ -187,7 +183,6 @@ export default function DoctorScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -213,7 +208,7 @@ export default function DoctorScreen() {
                   Mjeku
                 </Text>
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  {injuries[0]?.team ?? TEAM}
+                  {injuries[0]?.team ?? club?.name ?? ''}
                 </Text>
               </View>
             </View>

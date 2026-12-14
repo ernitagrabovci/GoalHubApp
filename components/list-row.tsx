@@ -49,7 +49,7 @@ export function ListRow({
           </Text>
         ) : null}
       </View>
-      {trailing ?? <IconSymbol name="chevron.right" size={18} color={colors.textMuted} />}
+      {trailing ?? (onPress ? <IconSymbol name="chevron.right" size={18} color={colors.textMuted} /> : null)}
     </AnimatedPressable>
   );
 }
@@ -183,7 +183,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   dateMonth: {
     fontFamily: Fonts.bodyMedium,
-    fontSize: 9,
+    fontSize: 10,
     letterSpacing: 1,
     color: colors.textMuted,
     marginTop: 1,

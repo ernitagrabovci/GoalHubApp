@@ -294,6 +294,8 @@ export function EditMatchModal({
   const [comp, setComp] = useState(match.competition ?? '');
   const [when, setWhen] = useState(kickoff);
   const [transport, setTransport] = useState(toStamp(match.transport_at) || kickoff);
+  const isEditableStatus =
+    match.status == null || match.status === 'upcoming' || match.status === 'cancelled';
   const [status, setStatus] = useState(match.status === 'cancelled' ? STATUS[1] : STATUS[0]);
   const [note, setNote] = useState(match.notes ?? '');
   const [busy, setBusy] = useState(false);
@@ -331,7 +333,11 @@ export function EditMatchModal({
       venue: home ? 'home' : 'away',
       scheduled_at: scheduledAt,
       transport_at: fromStamp(transport),
-      status: status === 'Anuluar' ? 'cancelled' : 'upcoming',
+      status: isEditableStatus
+        ? status === 'Anuluar'
+          ? 'cancelled'
+          : 'upcoming'
+        : undefined,
       notes: note.trim() || null,
     })
       .then(() => onSaved())
@@ -420,7 +426,11 @@ export function EditMatchModal({
           </View>
 
           <Text style={[styles.label, styles.gap]}>Statusi:</Text>
-          <NMSelect value={status} options={STATUS} onChange={setStatus} />
+          {isEditableStatus ? (
+            <NMSelect value={status} options={STATUS} onChange={setStatus} />
+          ) : (
+            <Text style={styles.hint}>E përfunduar</Text>
+          )}
 
           <Text style={[styles.label, styles.gap]}>Shenime :</Text>
           <TextInput

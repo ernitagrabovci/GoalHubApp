@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import {
@@ -98,8 +97,8 @@ type Hist = {
 };
 
 const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer',
+  'Kor', 'Gsh', 'Sht', 'Tet', 'Nën', 'Dhj',
 ];
 
 /** `2025-07-01` → `01 Jul 2025` — the season history range format. */
@@ -292,7 +291,6 @@ export default function SezoniScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
       <View style={styles.canvas}>
         {/* Very subtle circular background pattern in the empty space below */}
         <View pointerEvents="none" style={styles.deco}>

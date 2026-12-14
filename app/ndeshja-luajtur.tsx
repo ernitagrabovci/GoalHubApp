@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -49,7 +48,7 @@ const C_LIGHT = {
 
 const INFO_LABELS = ['Ekipi', 'Fiziku', 'Taktikat', 'Stabilitet'];
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 /** "18/08/2026" → "18 Aug 2026". */
 function formatDate(date: string): string {
@@ -96,7 +95,7 @@ export default function PlayedMatchScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -135,6 +134,8 @@ export default function PlayedMatchScreen() {
   const home = match?.team?.name ?? params.home ?? '';
   const away = match?.opponent ?? params.away ?? '';
   const title = away ? `${home} - ${away}` : home;
+  const clubName = club?.name ?? '';
+  const listedClubFirst = clubName !== '' && home.includes(clubName);
 
   const score = match
     ? `${match.goals_for ?? '—'} - ${match.goals_against ?? '—'}`
@@ -144,12 +145,12 @@ export default function PlayedMatchScreen() {
   const result = RESULT(C)[
     match?.goals_for != null && match?.goals_against != null
       ? verdict(match.goals_for, match.goals_against)
-      : staticOutcome(home.includes('Prishtina'), score)
+      : staticOutcome(listedClubFirst, score)
   ];
 
   const values = [
     match?.team?.name ?? params.team ?? '',
-    match?.venue ?? (match || home.includes('Prishtina') ? 'Shtëpi' : 'Musafir'),
+    match?.venue ?? (match || listedClubFirst ? 'Shtëpi' : 'Musafir'),
     match?.competition ?? params.comp ?? '',
     match
       ? formatDateTime(match.scheduled_at)
@@ -198,7 +199,6 @@ export default function PlayedMatchScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

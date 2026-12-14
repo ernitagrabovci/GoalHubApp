@@ -26,6 +26,7 @@ export type SessionUser = {
   club: string;
   subtitle: string;
   color: string;
+  language?: 'sq' | 'en';
 };
 
 export const ROLE_ORDER: Role[] = ['administrator', 'trainer', 'player', 'parent', 'financier'];

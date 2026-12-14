@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts, Spacing, type ThemeColors } from '@/constants/theme';
 import { useLanguage } from '@/lib/i18n';
+import { useReducedMotion } from '@/lib/motion';
 import { useSession } from '@/lib/session';
 import { useThemedStyles } from '@/lib/theme';
 
@@ -19,6 +20,7 @@ export default function IntroScreen() {
   const { t } = useLanguage();
   const { user } = useSession();
   const styles = useThemedStyles(createStyles);
+  const reduced = useReducedMotion();
   const [videoReady, setVideoReady] = useState(false);
 
   const [fade1] = useState(() => new Animated.Value(0));
@@ -74,6 +76,15 @@ export default function IntroScreen() {
 
   useEffect(() => {
     if (!videoReady) return;
+    if (reduced) {
+      fade1.setValue(1);
+      fade2.setValue(1);
+      fade3.setValue(1);
+      slide1.setValue(0);
+      slide2.setValue(0);
+      slide3.setValue(0);
+      return;
+    }
     const ease = Easing.bezier(0.22, 1, 0.36, 1);
     Animated.stagger(
       150,
@@ -92,7 +103,7 @@ export default function IntroScreen() {
         ]),
       ]
     ).start();
-  }, [videoReady, fade1, fade2, fade3, slide1, slide2, slide3]);
+  }, [videoReady, reduced, fade1, fade2, fade3, slide1, slide2, slide3]);
 
   return (
     <View style={styles.root}>

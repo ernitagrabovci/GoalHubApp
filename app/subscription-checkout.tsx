@@ -114,9 +114,6 @@ export default function SubscriptionCheckoutScreen() {
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    setPhase('loading');
-    setError(null);
-    setUrl(null);
 
     getCheckoutSessionUrl(token, plan, controller.signal)
       .then((res) => {
@@ -218,7 +215,12 @@ export default function SubscriptionCheckoutScreen() {
     return false;
   }, []);
 
-  const retry = () => setAttempt((n) => n + 1);
+  const retry = () => {
+    setPhase('loading');
+    setError(null);
+    setUrl(null);
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -318,9 +320,10 @@ export default function SubscriptionCheckoutScreen() {
           setSupportMultipleWindows={false}
           onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
           onMessage={handleMessage}
-          onError={() =>
-            setError('Nuk mund të ngarkohet pagesa. Kontrollo lidhjen me internetin.')
-          }
+          onError={() => {
+            setError('Nuk mund të ngarkohet pagesa. Kontrollo lidhjen me internetin.');
+            setPhase('error');
+          }}
           startInLoadingState
           renderLoading={() => (
             <View style={styles.center}>

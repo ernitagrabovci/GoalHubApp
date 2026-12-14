@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -82,7 +81,7 @@ const MO_LIGHT = {
 
 /* Popup option sets */
 const VENUES = ['Shtëpi', 'Musafir'];
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 /** Two-digit zero pad for the date parts. */
 function pad2(n: number): string {
@@ -127,7 +126,10 @@ function toPlayed(m: ApiMatch, club: string): Played {
     date: ok ? `${pad2(d!.getDate())}/${pad2(d!.getMonth() + 1)}/${d!.getFullYear()}` : '—',
     rival: m.opponent ?? '—',
     venue: venueLabel(m.venue),
-    score: `${m.goals_for ?? 0} - ${m.goals_against ?? 0}`,
+    score:
+      m.goals_for == null || m.goals_against == null
+        ? '—'
+        : `${m.goals_for} - ${m.goals_against}`,
     comp: m.competition ?? '—',
   };
 }
@@ -187,10 +189,14 @@ const ACTION_W = 118;
 
 /** Our goals and the letter that goes with them. */
 function resultOf(score: string, C: AppColorsOf<typeof C_LIGHT>) {
-  const [us, them] = score.split('-').map((n) => Number(n.trim()));
+  const parts = score.split('-').map((n) => Number(n.trim()));
+  if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+    return { goals: '—', letter: '', tone: C.grayText };
+  }
+  const [us, them] = parts;
   const letter = us === them ? 'B' : us > them ? 'F' : 'H';
   const tone = letter === 'F' ? C.green : letter === 'H' ? C.red : C.orange;
-  return { goals: us, letter, tone };
+  return { goals: String(us), letter, tone };
 }
 
 export default function TrainerMatchesScreen() {
@@ -249,6 +255,7 @@ export default function TrainerMatchesScreen() {
   }, [matches, club]);
 
   const summary = useMemo(() => {
+    let playedCount = 0;
     let won = 0;
     let draws = 0;
     let lost = 0;
@@ -256,8 +263,10 @@ export default function TrainerMatchesScreen() {
     let ga = 0;
     for (const m of matches ?? []) {
       if (m.scheduled_at && new Date(m.scheduled_at).getTime() > currentMs()) continue;
-      const f = m.goals_for ?? 0;
-      const a = m.goals_against ?? 0;
+      if (m.goals_for == null || m.goals_against == null) continue;
+      playedCount += 1;
+      const f = m.goals_for;
+      const a = m.goals_against;
       gf += f;
       ga += a;
       if (f > a) won += 1;
@@ -265,13 +274,13 @@ export default function TrainerMatchesScreen() {
       else lost += 1;
     }
     return [
-      { label: 'Ndeshjet e luajtura', value: String(played.length), tone: C.text },
+      { label: 'Ndeshjet e luajtura', value: String(playedCount), tone: C.text },
       { label: 'Ndeshjet e fituara', value: String(won), tone: C.green },
       { label: 'Ndeshjet barazim', value: String(draws), tone: C.orange },
       { label: 'Ndeshjet e humbura', value: String(lost), tone: C.red },
       { label: 'Golat', value: `${gf}:${ga}`, tone: C.text },
     ];
-  }, [matches, played.length, C]);
+  }, [matches, C]);
 
   /* The competitions already on the calendar — the only list the staff API
      exposes, since `/competitions` is administrator-only. */
@@ -310,7 +319,6 @@ export default function TrainerMatchesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

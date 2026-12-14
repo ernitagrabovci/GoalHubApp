@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -91,7 +90,7 @@ const ROLES = ['Jashtë', 'Startues', 'Rezervë'];
 
 const STARTER_CAP = 11;
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
 
 const SEASON_YEAR = '2026';
 
@@ -117,7 +116,7 @@ export default function SetFormationScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -134,8 +133,9 @@ export default function SetFormationScreen() {
 
   const home = params.home ?? '';
   const away = params.away ?? '';
-  /* The side we are not: the fixture is always listed with Prishtina in it. */
-  const rival = home.includes('Prishtina') ? away : home;
+  const clubName = club?.name ?? '';
+  /* The side we are not: the fixture lists the club alongside its opponent. */
+  const rival = clubName && home.includes(clubName) ? away : home;
 
   const day = `${params.day ?? ''} ${monthName(params.mon ?? '')} ${SEASON_YEAR}`.trim();
   const time = params.time ?? '';
@@ -269,7 +269,6 @@ export default function SetFormationScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

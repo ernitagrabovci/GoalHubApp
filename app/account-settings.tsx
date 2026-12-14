@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
   Alert,
@@ -206,7 +205,7 @@ function AdminAccountBody({ user }: { user: SessionUser }) {
   const { signOut, updateProfile, changePassword } = useSession();
 
   const [fullName, setFullName] = useState(user.name);
-  const [language, setLanguage] = useState('Shqip');
+  const [language, setLanguage] = useState(user.language === 'en' ? 'English' : 'Shqip');
   const [profileMsg, setProfileMsg] = useState<Msg | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -656,7 +655,6 @@ export default function AccountSettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -997,7 +995,7 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       paddingVertical: 15,
       backgroundColor: 'rgba(224,49,49,0.20)',
       borderWidth: 1,
-      borderColor: C.greenBorder,
+      borderColor: 'rgba(224,49,49,0.45)',
       borderRadius: 8,
     },
 

@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { DarkColors } from '@/constants/theme';
+import { DarkColors, LightColors } from '@/constants/theme';
 import { useTheme } from '@/lib/theme';
 
 const BACKGROUND = require('@/assets/images/background.jpg');
@@ -49,7 +49,7 @@ export function AppBackground() {
       pointerEvents="none"
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: isDark ? DarkColors.background : '#FFFFFF' },
+        { backgroundColor: isDark ? DarkColors.background : LightColors.background },
       ]}
     >
       {Array.from({ length: tiles }, (_, i) => (

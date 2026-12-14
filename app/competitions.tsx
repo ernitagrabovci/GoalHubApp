@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -222,7 +221,6 @@ export default function CompetitionsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
       <View style={styles.canvas}>
         {/* Very subtle circular background pattern in the empty space below */}
         <View pointerEvents="none" style={styles.deco}>
@@ -345,7 +343,7 @@ export default function CompetitionsScreen() {
             {/* ── Rrjetet sociale (lista e kompeticioneve) ───────── */}
             <View style={[styles.card, styles.cardGap]}>
               <View style={styles.cardHead}>
-                <Text style={styles.cardHeadText}>Rrjetet sociale</Text>
+                <Text style={styles.cardHeadText}>Lista e kompeticioneve</Text>
               </View>
               {list.map((row) => {
                 const dim = !row.active;

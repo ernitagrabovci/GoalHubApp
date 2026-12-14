@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,10 +7,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
+import { listInjuries } from '@/lib/api/injuries';
 import { myFinance, myPlayer, myStatistics } from '@/lib/api/players';
 import { listMyTrainings } from '@/lib/api/trainings';
 import type {
   ApiFinanceSummary,
+  ApiInjury,
   ApiPlayer,
   ApiPlayerStatistics,
   ApiTraining,
@@ -89,6 +90,12 @@ function formatContract(iso: string | null | undefined): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+const INJURY_LABEL: Record<string, string> = {
+  injured: 'i lënduar',
+  rehabilitation: 'në rehabilitim',
+  recovered: 'i shëruar',
+};
+
 /** `health_status` → the existing pill tones; anything unknown stays green. */
 const STATUS_TONE = (C: AppColorsOf<typeof C_LIGHT>): Record<string, string> => ({
   active: C.green,
@@ -109,6 +116,7 @@ export default function PlayerOwnProfileScreen() {
   const [trainings, setTrainings] = useState<ApiTraining[] | null>(null);
   const [stats, setStats] = useState<ApiPlayerStatistics | null>(null);
   const [finance, setFinance] = useState<ApiFinanceSummary | null>(null);
+  const [injuries, setInjuries] = useState<ApiInjury[] | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -195,10 +203,32 @@ export default function PlayerOwnProfileScreen() {
     return () => controller.abort();
   }, [token, router, signOut]);
 
+  const playerId = player?.id ?? null;
+
+  useEffect(() => {
+    if (!token || !playerId) return;
+    const controller = new AbortController();
+
+    listInjuries(token, { player_id: playerId }, controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setInjuries(res.data);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        if (err instanceof ApiError && err.status === 401) {
+          signOut();
+          router.replace('/login');
+        }
+      });
+
+    return () => controller.abort();
+  }, [token, playerId, router, signOut]);
+
   const name = player?.name ?? params.name ?? '—';
   const team = player?.team?.name ?? params.team ?? '—';
-  const nr = player?.jersey_number != null ? String(player.jersey_number) : params.nr ?? '9';
-  const pos = player?.position ? positionLabel(player.position) : params.pos ?? 'Sulmues';
+  const nr = player?.jersey_number != null ? String(player.jersey_number) : params.nr ?? '';
+  const pos = player?.position ? positionLabel(player.position) : params.pos ?? '—';
 
   const present = trainings
     ? trainings.filter((t) => t.my_attendance === 'present').length
@@ -255,7 +285,6 @@ export default function PlayerOwnProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -315,7 +344,7 @@ export default function PlayerOwnProfileScreen() {
                       {name}
                     </Text>
                     <Text style={styles.playerSub} numberOfLines={1}>
-                      Nr.{nr} {pos}
+                      {[nr ? `Nr.${nr}` : null, pos].filter(Boolean).join(' ')}
                     </Text>
                     <Text style={styles.playerTeam} numberOfLines={1}>
                       {team}
@@ -476,19 +505,51 @@ export default function PlayerOwnProfileScreen() {
                 <Text style={styles.cardHeadText}>Historiku i lëndimeve</Text>
               </View>
 
-              <View style={[styles.bodyFlat, styles.injuryRow]}>
-                <View style={styles.injuryText}>
-                  <Text style={styles.injuryName} numberOfLines={1}>
-                    Gripi
-                  </Text>
-                  <Text style={styles.injurySub} numberOfLines={2}>
-                    Lënduar: 27 Aug 2026 - Kthimi i pritshëm: 01 Sep 2026
+              {injuries && injuries.length > 0 ? (
+                injuries.map((inj, i) => (
+                  <View
+                    key={inj.id}
+                    style={[styles.bodyFlat, styles.injuryRow, i > 0 && styles.injuryRowLine]}
+                  >
+                    <View style={styles.injuryText}>
+                      <Text style={styles.injuryName} numberOfLines={1}>
+                        {inj.injury_type}
+                      </Text>
+                      <Text style={styles.injurySub} numberOfLines={2}>
+                        Lënduar: {formatContract(inj.injury_date)}
+                        {inj.expected_return
+                          ? ` - Kthimi i pritshëm: ${formatContract(inj.expected_return)}`
+                          : ''}
+                      </Text>
+                    </View>
+                    <View
+                      style={[
+                        styles.healedPill,
+                        {
+                          backgroundColor:
+                            inj.status === 'recovered'
+                              ? C.greenFill
+                              : inj.status === 'rehabilitation'
+                                ? C.orange
+                                : C.red,
+                        },
+                      ]}
+                    >
+                      <Text style={styles.healedPillText}>
+                        {INJURY_LABEL[inj.status] ?? inj.status}
+                      </Text>
+                    </View>
+                  </View>
+                ))
+              ) : (
+                <View style={[styles.bodyFlat, styles.empty]}>
+                  <Text style={styles.emptyText}>
+                    {injuries === null
+                      ? 'Duke ngarkuar…'
+                      : 'Nuk ka lëndime të regjistruara.'}
                   </Text>
                 </View>
-                <View style={styles.healedPill}>
-                  <Text style={styles.healedPillText}>i shëruar</Text>
-                </View>
-              </View>
+              )}
             </View>
           </View>
         </ScrollView>
@@ -943,6 +1004,11 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(
       gap: 8,
       paddingHorizontal: 12,
       paddingVertical: 12,
+    },
+
+    injuryRowLine: {
+      borderTopWidth: 1,
+      borderTopColor: 'rgba(23,37,30,0.08)',
     },
 
     injuryText: {

@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -277,7 +276,6 @@ export default function MatchReportScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}
@@ -613,8 +611,8 @@ export default function MatchReportScreen() {
 
                       <View style={styles.tallyRow}>
                         <Text style={[styles.tally, { color: C.greenText }]}>{c.win}F</Text>
-                        <Text style={[styles.tally, { color: C.orangeText }]}>{c.draw}F</Text>
-                        <Text style={[styles.tally, { color: C.redText }]}>{c.loss}F</Text>
+                        <Text style={[styles.tally, { color: C.orangeText }]}>{c.draw}B</Text>
+                        <Text style={[styles.tally, { color: C.redText }]}>{c.loss}H</Text>
                       </View>
                     </View>
                   ))

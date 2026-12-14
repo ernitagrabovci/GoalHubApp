@@ -1,6 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  Animated,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
@@ -42,7 +50,10 @@ export function FilterSelect({
 }: Props) {
   const colors = useAppColors(LightColors);
   const reduced = useReducedMotion();
+  const { width: windowWidth } = useWindowDimensions();
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [reveal] = useState(() => new Animated.Value(0));
   const current = options.find((o) => o.value === value) ?? options[0];
 
@@ -57,11 +68,24 @@ export function FilterSelect({
     }).start();
   }, [open, reduced, reveal]);
 
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    anchorRef.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({ x, y, width, height });
+      setOpen(true);
+    });
+  };
+
+  const menuWidth = Math.min(Math.max(minWidth, anchor.width), windowWidth - 16);
+  const menuLeft = Math.max(8, Math.min(anchor.x, windowWidth - menuWidth - 8));
+
   return (
-    /* Raised while open so the menu draws over the rows below it. */
-    <View style={open ? styles.lift : undefined}>
+    <View ref={anchorRef} collapsable={false}>
       <AnimatedPressable
-        onPress={() => setOpen((v) => !v)}
+        onPress={toggle}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ expanded: open }}
@@ -74,63 +98,77 @@ export function FilterSelect({
         <MaterialCommunityIcons name="chevron-down" size={I(14)} color={colors.text} />
       </AnimatedPressable>
 
-      {open ? (
-        <Animated.View
-          style={[
-            styles.menu,
-            {
-              minWidth,
-              backgroundColor: colors.surfaceAlt,
-              borderColor: colors.border,
-              opacity: reveal,
-              transform: [
-                {
-                  translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }),
-                },
-              ],
-            },
-          ]}
-        >
-          {options.map((o) => {
-            const active = o.value === value;
-            return (
-              <AnimatedPressable
-                key={o.value || 'all'}
-                onPress={() => {
-                  onChange(o.value);
-                  setOpen(false);
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-              >
-                <Text
-                  style={[styles.itemText, { color: colors.text }, active && styles.itemTextActive]}
-                  numberOfLines={1}
-                >
-                  {o.label}
-                </Text>
-              </AnimatedPressable>
-            );
-          })}
-        </Animated.View>
-      ) : null}
+      <Modal
+        transparent
+        visible={open}
+        animationType="none"
+        onRequestClose={() => setOpen(false)}
+      >
+        <View style={styles.overlay}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Mbylle filtrin"
+          />
+          <Animated.View
+            style={[
+              styles.menu,
+              {
+                left: menuLeft,
+                top: anchor.y + anchor.height + 2,
+                width: menuWidth,
+                backgroundColor: colors.surfaceAlt,
+                borderColor: colors.border,
+                opacity: reveal,
+                transform: [
+                  {
+                    translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {options.map((o) => {
+                const active = o.value === value;
+                return (
+                  <AnimatedPressable
+                    key={o.value || 'all'}
+                    onPress={() => {
+                      onChange(o.value);
+                      setOpen(false);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                  >
+                    <Text
+                      style={[styles.itemText, { color: colors.text }, active && styles.itemTextActive]}
+                      numberOfLines={1}
+                    >
+                      {o.label}
+                    </Text>
+                  </AnimatedPressable>
+                );
+              })}
+            </ScrollView>
+          </Animated.View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create(
   scaled({
-    lift: {
-      zIndex: 30,
+    overlay: {
+      flex: 1,
     },
 
     menu: {
-      /* `100%` is the trigger's own height, so the menu sits right under it. */
       position: 'absolute',
-      top: '100%',
-      left: 0,
-      marginTop: 2,
+      maxHeight: 320,
       borderWidth: 1,
       borderRadius: Radius.md,
       overflow: 'hidden',

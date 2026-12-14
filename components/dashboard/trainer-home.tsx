@@ -243,7 +243,7 @@ export function TrainerHome() {
               <View style={styles.statDivider} />
 
               <StatCard
-                labelTop="Shërvitje"
+                labelTop="Stërvitje"
                 labelBottom="(muaj)"
                 value={monthStats ? String(monthStats.sessions) : '—'}
               />
@@ -251,8 +251,8 @@ export function TrainerHome() {
               <View style={styles.statDivider} />
 
               <StatCard
-                labelTop="Prani"
-                labelBottom="Mësimet"
+                labelTop="Prania"
+                labelBottom="në mësime"
                 value={
                   monthStats?.attendance_rate != null
                     ? `${Math.round(monthStats.attendance_rate)}%`

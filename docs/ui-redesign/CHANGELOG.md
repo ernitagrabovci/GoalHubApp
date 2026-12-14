@@ -1,5 +1,40 @@
 # UI Redesign Changelog
 
+## 2026-12-14 — Sloppiness pass (no redesign)
+
+Intent: fix broken, fake, clipped, unreachable or misleading UI details while
+keeping the existing look.
+
+### Fixed
+- Dropdowns (`components/filters/filter-select.tsx`, `components/players/player-form.tsx`)
+  now open in a `Modal` anchored with `measureInWindow` — no longer clipped by
+  card `overflow: hidden`, clamped to the screen, scrollable, dismissable
+  outside and via hardware back.
+- Fake/hardcoded data: real injury history on the three player pages
+  (`listInjuries`), real user count on `perdoruesit`, removed fabricated
+  jersey/position defaults, removed the silently discarded "Arsye" field from
+  `transferimet` (API only takes `team_id`), removed the fake team list
+  fallback in the user-edit picker, club name replaces the `'Prishtina'` /
+  `'Ekipi i Parë'` heuristics in match and medical/training screens.
+- State: match edit preserves finished match status and null scores (excluded
+  from W/D/L counts); WebView payment errors now show the error state; video
+  gallery picker guard + error handling; destructive modals can't be dismissed
+  mid-save; intro stagger honors reduced motion; account language initial
+  comes from `user.language` (API now carries it in `ApiUser`, populated from
+  the profile-update response); danger-zone card uses a red border; light
+  background matches `LightColors.background`.
+- Copy/A11y: Albanian month abbreviations in match screens and fixtures,
+  "Prania"/"Stërvitje"/"Kundërshtari" typos, W/D/L tally suffixes F/B/H,
+  "Mungon" button label, de-emojified stat column labels, 10px minimum on
+  tiny labels, progressbar roles on chart bars/rings, chevron only on
+  pressable rows, non-inverted cancel button, guarded destructive modals,
+  minimum hit areas on tactical-board selectors.
+- Lint: moved ref sync into an effect in `app/_layout.tsx`; removed the
+  synchronous state reset inside the checkout fetch effect (reset now happens
+  in `retry`).
+
+`npx tsc --noEmit` and `npm run lint` pass.
+
 ## 2026-11-23 — Dark-mode fix: menu-card titles were invisible
 
 Intent: at the administrator's request, re-check the texts — the menu-card

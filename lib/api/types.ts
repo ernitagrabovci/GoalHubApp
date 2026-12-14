@@ -14,6 +14,7 @@ export type ApiUser = {
   email: string;
   role: ApiRole;
   avatar: string | null;
+  language?: string | null;
 };
 
 export type ApiClub = {

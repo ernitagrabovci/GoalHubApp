@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -55,12 +54,12 @@ type ColKey = 'goals' | 'assists' | 'minutes' | 'yellow' | 'red' | 'nota';
 
 const COLS: { key: ColKey | 'name'; label: string; width: number }[] = [
   { key: 'name', label: 'Lojtari', width: 118 },
-  { key: 'goals', label: '⚽ Gola', width: 58 },
-  { key: 'assists', label: '🅰️ Asiste', width: 64 },
-  { key: 'minutes', label: '⏱ Minuta', width: 62 },
-  { key: 'yellow', label: '🟨 Karton', width: 62 },
-  { key: 'red', label: '🟥 Karton', width: 62 },
-  { key: 'nota', label: '⭐ Nota', width: 58 },
+  { key: 'goals', label: 'Gola', width: 58 },
+  { key: 'assists', label: 'Asiste', width: 64 },
+  { key: 'minutes', label: 'Minuta', width: 62 },
+  { key: 'yellow', label: 'K. verdhë', width: 62 },
+  { key: 'red', label: 'K. kuq', width: 62 },
+  { key: 'nota', label: 'Nota', width: 58 },
 ];
 
 type StatRow = {
@@ -85,7 +84,7 @@ export default function EnterResultScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token, signOut, club } = useSession();
 
   const params = useLocalSearchParams<{ id?: string; home?: string; away?: string }>();
 
@@ -94,8 +93,9 @@ export default function EnterResultScreen() {
 
   const home = params.home ?? '—';
   const away = params.away ?? '';
-  /* The side we are not: the fixture is always listed with Prishtina in it. */
-  const rival = home.includes('Prishtina') ? away : home;
+  const clubName = club?.name ?? '';
+  /* The side we are not: the fixture lists the club alongside its opponent. */
+  const rival = clubName && home.includes(clubName) ? away : home;
 
   const [homeScore, setHomeScore] = useState('0');
   const [awayScore, setAwayScore] = useState('0');
@@ -109,9 +109,9 @@ export default function EnterResultScreen() {
 
   /* Whichever side is the club is `goals_for`. The match's `venue` tells us the
      club's own side (`home` → club is the home team); without a loaded match we
-     fall back to the design's "the fixture is always listed with Prishtina in
-     it" rule. */
-  const clubIsHome = venue != null ? venue === 'home' : home.includes('Prishtina');
+     fall back to whether the fixture lists the club first. */
+  const clubIsHome =
+    venue != null ? venue === 'home' : clubName !== '' && home.includes(clubName);
 
   const setStat = (index: number, key: ColKey, value: string) =>
     setStats((prev) => prev.map((r, i) => (i === index ? { ...r, [key]: value } : r)));
@@ -226,7 +226,6 @@ export default function EnterResultScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
 
       <View style={styles.canvas}>
         {/* Pinned header */}

@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { BlurView } from 'expo-blur';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -367,7 +366,6 @@ export default function FushatScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <StatusBar style="dark" />
       <View style={styles.canvas}>
         {/* Very subtle circular background pattern in the empty space below */}
         <View pointerEvents="none" style={styles.deco}>
