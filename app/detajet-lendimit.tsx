@@ -9,6 +9,7 @@ import { InjuryDraft, InjuryFormModal } from '@/components/medical/injury-form';
 import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { deleteInjury, getInjury, updateInjury, type InjuryInput } from '@/lib/api/injuries';
+import { formatSlashDate } from '@/lib/domain/date';
 import { toInjuryRow } from '@/lib/medical';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -48,16 +49,6 @@ const LABELS = [
   'Kthimi i pritshëm',
   'Data e shërbimit',
 ];
-
-const MONTHS = ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gsh', 'Sht', 'Tet', 'Nën', 'Dhj'];
-
-/** "27/08/2026" → "27 Aug 2026"; anything unparseable is left alone. */
-function formatDate(value: string): string {
-  const [day, mm, year] = value.split('/');
-  const month = MONTHS[Number(mm) - 1];
-  if (!day || !month || !year) return value;
-  return `${day} ${month} ${year}`;
-}
 
 /** The form's "27/08/2026" → the API's "2026-08-27". */
 function isoDate(value: string): string {
@@ -231,9 +222,9 @@ export default function InjuryDetailScreen() {
     team,
     injury.type,
     injury.during,
-    formatDate(injury.date),
-    formatDate(injury.returnDate),
-    formatDate(injury.serviceDate),
+    formatSlashDate(injury.date),
+    formatSlashDate(injury.returnDate),
+    formatSlashDate(injury.serviceDate),
   ];
 
   return (

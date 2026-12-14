@@ -20,6 +20,7 @@ import { ApiError } from '@/lib/api/errors';
 import { listPlayers, playerStats } from '@/lib/api/players';
 import { listTeams } from '@/lib/api/teams';
 import type { ApiPlayer, ApiTeam, Paginated, PlayerStats } from '@/lib/api/types';
+import { formatNumericDate } from '@/lib/domain/date';
 import { POSITIONS, positionLabel } from '@/lib/player-position';
 import { statusLabel } from '@/lib/player-status';
 import { I, scaled } from '@/lib/responsive';
@@ -83,16 +84,6 @@ type SummarySquare = {
   hint: string;
   tone?: string;
 };
-
-/** ISO date → `dd/MM/yyyy`; a missing/unparseable date renders as a dash. */
-function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
-}
 
 /** A short run of page numbers centred on `current`. */
 function pageWindow(current: number, last: number, span = 5): number[] {
@@ -561,7 +552,7 @@ export default function PlayersScreen() {
                           {statusLabel(p.health_status)}
                         </Text>
                         <Text style={[styles.td, { width: COLS[5].width }]}>
-                          {formatDate(p.contract_end)}
+                          {formatNumericDate(p.contract_end)}
                         </Text>
                         <View style={[styles.rowActions, { width: ACTIONS_W }]}>
                           <Pressable

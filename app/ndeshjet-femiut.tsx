@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { listChildMatches } from '@/lib/api/children';
 import type { ApiMatch } from '@/lib/api/types';
+import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -52,13 +53,9 @@ type Played = {
   score: string;
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
 /** One API match, laid onto the results row. The API's `venue` decides which
  *  side of the fixture the club sits on. */
 function toPlayed(m: ApiMatch): Played {
-  const d = m.scheduled_at ? new Date(m.scheduled_at) : null;
-  const ok = d !== null && !Number.isNaN(d.getTime());
   const team = m.team?.name ?? '—';
   const opponent = m.opponent ?? '—';
   const home = m.venue === 'away' ? opponent : team;
@@ -67,7 +64,7 @@ function toPlayed(m: ApiMatch): Played {
 
   return {
     id: m.id,
-    date: ok ? `${pad2(d!.getDate())}/${pad2(d!.getMonth() + 1)}/${d!.getFullYear()}` : '—',
+    date: formatNumericDate(m.scheduled_at),
     fixture: `${home} - ${guest}`,
     venue: m.venue === 'away' ? 'Musafir' : 'Shtëpi',
     score: scored ? `${m.goals_for} - ${m.goals_against}` : '—',

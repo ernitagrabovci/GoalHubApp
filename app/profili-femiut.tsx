@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { getChild, listChildInjuries } from '@/lib/api/children';
 import type { ApiChildSummary, ApiInjury, ApiPlayer } from '@/lib/api/types';
+import { formatLongDate } from '@/lib/domain/date';
 import { usd } from '@/lib/finance';
 import { injuryStatusLabel } from '@/lib/injury-status';
 import { positionLabel } from '@/lib/player-position';
@@ -60,29 +61,6 @@ const C_LIGHT = {
 const IMG = {
   star: require('@/assets/dashboard/star.png'),
 };
-
-const MONTHS = [
-  'janar',
-  'shkurt',
-  'mars',
-  'prill',
-  'maj',
-  'qershor',
-  'korrik',
-  'gusht',
-  'shtator',
-  'tetor',
-  'nëntor',
-  'dhjetor',
-];
-
-/** `2026-08-25` → `25 gusht 2026`; empty/unparseable dates render as a dash. */
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
 
 /** The rating's average to one decimal, or a dash when absent. */
 function average(value: number | string | null | undefined): string {
@@ -203,8 +181,8 @@ export default function ChildProfileScreen() {
     { label: 'Kombësia', value: player ? player.nationality ?? '—' : '—' },
     { label: 'Email', value: player ? player.email ?? '—' : '—' },
     { label: 'Licensa FFK', value: player ? player.ffk_license ?? '—' : '—' },
-    { label: 'Kontrata nga', value: player ? formatDate(player.contract_start) : '—' },
-    { label: 'Kontrata deri', value: player ? formatDate(player.contract_end) : '—' },
+    { label: 'Kontrata nga', value: player ? formatLongDate(player.contract_start) : '—' },
+    { label: 'Kontrata deri', value: player ? formatLongDate(player.contract_end) : '—' },
   ];
 
   const rating = summary?.last_rating ?? null;
@@ -368,7 +346,7 @@ export default function ChildProfileScreen() {
                   <>
                     <Text style={styles.ratingAvg}>{average(rating.average)}</Text>
                     <Text style={styles.emptyText}>
-                      Mesatare • {formatDate(rating.rated_at)}
+                      Mesatare • {formatLongDate(rating.rated_at)}
                     </Text>
                   </>
                 ) : (
@@ -456,7 +434,7 @@ export default function ChildProfileScreen() {
                         {inj.injury_type}
                       </Text>
                       <Text style={styles.injurySub} numberOfLines={2}>
-                        {`Lënduar: ${formatDate(inj.injury_date)} - Kthimi i pritshëm: ${formatDate(inj.expected_return)}`}
+                        {`Lënduar: ${formatLongDate(inj.injury_date)} - Kthimi i pritshëm: ${formatLongDate(inj.expected_return)}`}
                       </Text>
                     </View>
                     <View

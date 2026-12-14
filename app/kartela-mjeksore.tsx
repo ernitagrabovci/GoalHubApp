@@ -14,6 +14,7 @@ import { playerStats } from '@/lib/api/players';
 import { listTeams } from '@/lib/api/teams';
 import type { ApiInjury, ApiTeam, Paginated, PlayerStats } from '@/lib/api/types';
 import { injuryStatusLabel, occurredLabel } from '@/lib/injury-status';
+import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -79,16 +80,6 @@ const STATUS_TONE = (C: AppColorsOf<typeof C_LIGHT>): Record<string, string> => 
   Aktiv: C.green,
   'I shëruar': C.green,
 });
-
-/** ISO `YYYY-MM-DD` → `dd/MM/yyyy`; absent/unparseable → a dash. */
-function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
-}
 
 /** The statuses a player can be carrying: everything but a closed-out injury. */
 function isOpenProblem(injury: ApiInjury): boolean {
@@ -401,7 +392,7 @@ export default function MedicalCardScreen() {
                           {p.injury_type}
                         </Text>
                         <Text style={[styles.td, { width: 92 }]} numberOfLines={1}>
-                          {formatDate(p.expected_return)}
+                          {formatNumericDate(p.expected_return)}
                         </Text>
                       </View>
                     );
@@ -509,8 +500,8 @@ export default function MedicalCardScreen() {
                     const team = inj.team?.name ?? '—';
                     const status = injuryStatusLabel(inj.status);
                     const during = occurredLabel(inj.occurred_during);
-                    const date = formatDate(inj.injury_date);
-                    const returnDate = formatDate(inj.expected_return);
+                    const date = formatNumericDate(inj.injury_date);
+                    const returnDate = formatNumericDate(inj.expected_return);
                     return (
                       <View key={inj.id} style={[styles.tr, styles.trBorder]}>
                         <Text
@@ -558,7 +549,7 @@ export default function MedicalCardScreen() {
                                   status,
                                   date,
                                   returnDate,
-                                  serviceDate: formatDate(inj.created_at),
+                                  serviceDate: formatNumericDate(inj.created_at),
                                   desc: inj.description ?? '',
                                   treatment: inj.treatment ?? '',
                                 },

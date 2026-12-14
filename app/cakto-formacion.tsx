@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { getMatch, saveMatchLineup, type LineupEntry } from '@/lib/api/matches';
 import { listPlayers } from '@/lib/api/players';
+import { monthName } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -90,8 +91,6 @@ const ROLES = ['Jashtë', 'Startues', 'Rezervë'];
 
 const STARTER_CAP = 11;
 
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
 const SEASON_YEAR = '2026';
 
 /* A squad row the screen renders, plus the backend player id when it has one. */
@@ -105,12 +104,6 @@ const INSTRUCTIONS = [
 ];
 
 const CLOSED = 'Jashtë';
-
-/** "AUG" → "Aug" for the readable date line. */
-function monthName(mon: string): string {
-  if (MONTHS.indexOf(mon.toUpperCase()) < 0) return mon;
-  return mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase();
-}
 
 export default function SetFormationScreen() {
   const C = useAppColors(C_LIGHT);

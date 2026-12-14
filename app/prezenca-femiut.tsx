@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { listChildAttendance } from '@/lib/api/children';
 import type { ApiChildAttendance } from '@/lib/api/types';
+import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { attendanceLabel, typeName } from '@/lib/trainings';
@@ -56,22 +57,12 @@ type Session = {
   status: string;
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** The training's day as `12/08/2026`; an unusable date renders as a dash. */
-function dmy(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-}
-
 /** One API attendance line, laid onto the table row. */
 function toSession(a: ApiChildAttendance): Session {
   return {
     id: a.id,
     type: typeName(a.training?.type),
-    date: dmy(a.training?.scheduled_at),
+    date: formatNumericDate(a.training?.scheduled_at),
     status: attendanceLabel(a.status),
   };
 }

@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,7 +10,8 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { deleteMatch, getMatch } from '@/lib/api/matches';
 import { listTeams } from '@/lib/api/teams';
-import type { ApiMatch, ApiTeam } from '@/lib/api/types';
+import { useApiQuery } from '@/lib/application/use-api-query';
+import { formatDateTime, monthName } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -44,30 +45,10 @@ const SEASON_YEAR = '2026';
 
 const INFO_LABELS = ['Ekipi', 'Fiziku', 'Taktikat', 'Stabilitet'];
 
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
-/** "AUG" → "Aug" for the readable date line. */
-function monthName(mon: string): string {
-  if (MONTHS.indexOf(mon.toUpperCase()) < 0) return mon;
-  return mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase();
-}
-
 /** "U21 Superliga e Kosovës" belongs to U21; the senior league has no prefix. */
 function teamFromComp(comp: string, clubName: string): string {
   const match = /^(U\d{2})\b/.exec(comp);
   return match ? match[1] : clubName;
-}
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** `2026-08-18T16:00:00Z` → `18 Aug 2026, 16:00`. */
-function matchDateLine(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())} ${monthName(MONTHS[d.getMonth()])} ${d.getFullYear()}, ${pad2(
-    d.getHours(),
-  )}:${pad2(d.getMinutes())}`;
 }
 
 export default function MatchViewScreen() {
@@ -88,8 +69,6 @@ export default function MatchViewScreen() {
   }>();
 
   const matchId = params.id ? Number(params.id) : null;
-  const [match, setMatch] = useState<ApiMatch | null>(null);
-  const [teams, setTeams] = useState<ApiTeam[]>([]);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [reload, setReload] = useState(0);
@@ -99,46 +78,22 @@ export default function MatchViewScreen() {
     router.replace('/login');
   };
 
-  useEffect(() => {
-    if (!token || !matchId || Number.isNaN(matchId)) return;
-    const controller = new AbortController();
-
-    getMatch(token, matchId, controller.signal)
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setMatch(res.data);
-      })
-      .catch((e) => {
-        if (controller.signal.aborted) return;
-        if (e instanceof ApiError && e.status === 401) {
-          signOut();
-          router.replace('/login');
-        }
-      });
-
-    return () => controller.abort();
-  }, [token, matchId, router, signOut, reload]);
+  const { data: match } = useApiQuery(
+    (signal) => getMatch(token as string, matchId as number, signal).then((res) => res.data),
+    [token, matchId, reload],
+    {
+      enabled: !!token && matchId != null && !Number.isNaN(matchId),
+      errorMessage: 'Nuk mund të ngarkohet ndeshja.',
+    },
+  );
 
   /* The teams feed the edit popup's "Ekipi" picker. */
-  useEffect(() => {
-    if (!token) return;
-    const controller = new AbortController();
-
-    listTeams(token, controller.signal)
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setTeams(res.data);
-      })
-      .catch((e) => {
-        if (controller.signal.aborted) return;
-        if (e instanceof ApiError && e.status === 401) {
-          signOut();
-          router.replace('/login');
-        }
-      });
-
-    return () => controller.abort();
-  }, [token, router, signOut]);
+  const { data: teamsData } = useApiQuery(
+    (signal) => listTeams(token as string, signal).then((res) => res.data),
+    [token],
+    { enabled: !!token, errorMessage: 'Nuk mund të ngarkohen ekipet.' },
+  );
+  const teams = teamsData ?? [];
 
   const comp = match?.competition ?? params.comp ?? '';
   const home = match?.team?.name ?? params.home ?? '';
@@ -150,7 +105,7 @@ export default function MatchViewScreen() {
     match?.venue ?? params.venue ?? '',
     comp,
     match
-      ? matchDateLine(match.scheduled_at)
+      ? formatDateTime(match.scheduled_at)
       : `${params.day ?? ''} ${monthName(params.mon ?? '')} ${SEASON_YEAR}, ${params.time ?? ''}`.trim(),
   ];
 

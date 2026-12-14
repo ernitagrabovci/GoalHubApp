@@ -19,6 +19,8 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { createMatch, listMatches } from '@/lib/api/matches';
 import type { ApiMatch } from '@/lib/api/types';
+import { MONTHS_SHORT_UPPER, pad2 } from '@/lib/domain/date';
+import { outcomeFromScore, parseScore } from '@/lib/domain/match';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
@@ -81,12 +83,6 @@ const MO_LIGHT = {
 
 /* Popup option sets */
 const VENUES = ['Shtëpi', 'Musafir'];
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
-/** Two-digit zero pad for the date parts. */
-function pad2(n: number): string {
-  return String(n).padStart(2, '0');
-}
 
 /** Wrapped so the render-purity rule doesn't flag `Date.now` inside a memo. */
 function currentMs(): number {
@@ -107,7 +103,7 @@ function toFixture(m: ApiMatch, club: string): Fixture {
   return {
     id: m.id,
     day: ok ? pad2(d!.getDate()) : '—',
-    mon: ok ? MONTHS[d!.getMonth()] : '—',
+    mon: ok ? MONTHS_SHORT_UPPER[d!.getMonth()] : '—',
     home: atHome ? club : (m.opponent ?? '—'),
     away: atHome ? (m.opponent ?? '—') : club,
     time: ok ? `${pad2(d!.getHours())}:${pad2(d!.getMinutes())}` : '—',
@@ -189,14 +185,13 @@ const ACTION_W = 118;
 
 /** Our goals and the letter that goes with them. */
 function resultOf(score: string, C: AppColorsOf<typeof C_LIGHT>) {
-  const parts = score.split('-').map((n) => Number(n.trim()));
-  if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
+  const parsed = parseScore(score);
+  if (!parsed) {
     return { goals: '—', letter: '', tone: C.grayText };
   }
-  const [us, them] = parts;
-  const letter = us === them ? 'B' : us > them ? 'F' : 'H';
+  const letter = outcomeFromScore(parsed.home, parsed.away);
   const tone = letter === 'F' ? C.green : letter === 'H' ? C.red : C.orange;
-  return { goals: String(us), letter, tone };
+  return { goals: String(parsed.home), letter, tone };
 }
 
 export default function TrainerMatchesScreen() {

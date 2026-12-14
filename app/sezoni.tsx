@@ -20,6 +20,7 @@ import { listCompetitions } from '@/lib/api/competitions';
 import { ApiError, loadErrorMessage } from '@/lib/api/errors';
 import { listMatches } from '@/lib/api/matches';
 import type { ApiCompetition, ApiMatch, ApiSeason } from '@/lib/api/types';
+import { MONTHS_SHORT } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
@@ -96,17 +97,12 @@ type Hist = {
   active: boolean;
 };
 
-const MONTHS = [
-  'Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer',
-  'Kor', 'Gsh', 'Sht', 'Tet', 'Nën', 'Dhj',
-];
-
 /** `2025-07-01` → `01 Jul 2025` — the season history range format. */
 function fmtDay(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${String(d.getDate()).padStart(2, '0')} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /** `01/07/2025` → `2025-07-01`, or `null` when incomplete. */

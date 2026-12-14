@@ -11,6 +11,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError, loadErrorMessage } from '@/lib/api/errors';
 import { financeReports, listFees } from '@/lib/api/finance';
 import type { ApiFee, FinanceReports, Paginated } from '@/lib/api/types';
+import { MONTHS_FULL } from '@/lib/domain/date';
 import { dmy, monthLabel, payMethod, statusLabel, STATUS_TONE, usd } from '@/lib/finance';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -60,21 +61,7 @@ const C_LIGHT = {
 type Square = { value: string; label: string; tone: string };
 
 /* The year/month pair narrows the report down; "Të gjitha" keeps it whole. */
-const MONTHS = [
-  'Të gjitha',
-  'Janar',
-  'Shkurt',
-  'Mars',
-  'Prill',
-  'Maj',
-  'Qershor',
-  'Korrik',
-  'Gusht',
-  'Shtator',
-  'Tetor',
-  'Nëntor',
-  'Dhjetor',
-];
+const MONTHS = ['Të gjitha', ...MONTHS_FULL];
 
 /* Table columns — fixed widths so nothing gets squeezed; the frame scrolls. */
 const COL_NAME = 104;

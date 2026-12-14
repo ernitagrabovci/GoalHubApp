@@ -16,6 +16,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { deleteLibrary, listLibrary } from '@/lib/api/library';
 import type { ApiTrainingMaterial } from '@/lib/api/types';
+import { formatIsoDay } from '@/lib/domain/date';
 import { LEVEL_TO_API, levelLabel, typeLabel } from '@/lib/library';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -70,18 +71,6 @@ const COLS: { key: ColKey; label: string; width: number }[] = [
 
 /* The two row buttons plus the gap between them. */
 const ACTION_W = 110;
-
-const MONTHS = ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gus', 'Sht', 'Tet', 'Nën', 'Dhj'];
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** A `created_at` timestamp as "12 Gus 2026"; null or unparseable renders "—". */
-function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
 
 /** A short run of page numbers ending at `last`, capped for width. */
 function pageWindow(current: number, last: number, span = 4): number[] {
@@ -365,7 +354,7 @@ export default function TrainerLibraryScreen() {
                         {m.trainer?.name ?? '—'}
                       </Text>
                       <Text style={[styles.td, { width: 86 }]} numberOfLines={1}>
-                        {formatDate(m.created_at)}
+                        {formatIsoDay(m.created_at)}
                       </Text>
 
                       {/* Transparent, riding on the row itself. Only Edito is

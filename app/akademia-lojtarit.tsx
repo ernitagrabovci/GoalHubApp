@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { myLibrary } from '@/lib/api/library';
 import type { ApiTrainingMaterial } from '@/lib/api/types';
+import { formatIsoDay } from '@/lib/domain/date';
 import { levelLabel } from '@/lib/library';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -37,31 +38,6 @@ const C_LIGHT = {
   mintBg: '#DCEEE8',
   mintInk: '#0F3D2E',
 };
-
-const MONTHS = [
-  'Jan',
-  'Shk',
-  'Mar',
-  'Pri',
-  'Maj',
-  'Qer',
-  'Kor',
-  'Gus',
-  'Sht',
-  'Tet',
-  'Nën',
-  'Dhj',
-];
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** A `created_at` timestamp as "12 Gus 2026"; null or unparseable renders "—". */
-function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
 
 export default function PlayerAcademyScreen() {
   const C = useAppColors(C_LIGHT);
@@ -236,7 +212,7 @@ function MaterialCard({ material }: { material: ApiTrainingMaterial }) {
         <Text style={styles.materialFootText} numberOfLines={1}>
           {material.trainer?.name ?? '—'}
         </Text>
-        <Text style={styles.materialFootText}>{formatDate(material.created_at)}</Text>
+        <Text style={styles.materialFootText}>{formatIsoDay(material.created_at)}</Text>
       </View>
     </View>
   );

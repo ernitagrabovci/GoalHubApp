@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +7,9 @@ import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { deleteMatch, getMatch } from '@/lib/api/matches';
-import type { ApiMatch } from '@/lib/api/types';
+import { useApiQuery } from '@/lib/application/use-api-query';
+import { formatDateTime, formatSlashDate } from '@/lib/domain/date';
+import { outcomeFromScore, staticOutcome } from '@/lib/domain/match';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -48,43 +49,6 @@ const C_LIGHT = {
 
 const INFO_LABELS = ['Ekipi', 'Fiziku', 'Taktikat', 'Stabilitet'];
 
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
-/** "18/08/2026" → "18 Aug 2026". */
-function formatDate(date: string): string {
-  const [day, month, year] = date.split('/');
-  const mon = MONTHS[Number(month) - 1];
-  if (!day || !mon || !year) return date;
-  return `${day} ${mon.charAt(0).toUpperCase()}${mon.slice(1).toLowerCase()} ${year}`;
-}
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** `2026-08-18T16:00:00Z` → `18 Aug 2026, 16:00`. */
-function formatDateTime(iso: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  const mon = MONTHS[d.getMonth()];
-  const name = `${mon.charAt(0)}${mon.slice(1).toLowerCase()}`;
-  return `${pad2(d.getDate())} ${name} ${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(
-    d.getMinutes(),
-  )}`;
-}
-
-/** Win/draw/loss from the club's own goals — the API reports both sides. */
-function verdict(scored: number, conceded: number): 'F' | 'H' | 'B' {
-  if (scored === conceded) return 'B';
-  return scored > conceded ? 'F' : 'H';
-}
-
-/** Fallback verdict from a static "h - a" score, when the club is the home side. */
-function staticOutcome(atHome: boolean, score: string): 'F' | 'H' | 'B' {
-  const [h, a] = score.split('-').map(Number);
-  if (h === a) return 'B';
-  return (atHome ? h > a : a > h) ? 'F' : 'H';
-}
-
 const RESULT = (C: AppColorsOf<typeof C_LIGHT>) => ({
   F: { label: 'Fitore', color: C.greenText },
   H: { label: 'Humbje', color: C.redText },
@@ -109,27 +73,14 @@ export default function PlayedMatchScreen() {
   }>();
 
   const matchId = params.id ? Number(params.id) : null;
-  const [match, setMatch] = useState<ApiMatch | null>(null);
-
-  useEffect(() => {
-    if (!token || !matchId || Number.isNaN(matchId)) return;
-    const controller = new AbortController();
-
-    getMatch(token, matchId, controller.signal)
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setMatch(res.data);
-      })
-      .catch((e) => {
-        if (controller.signal.aborted) return;
-        if (e instanceof ApiError && e.status === 401) {
-          signOut();
-          router.replace('/login');
-        }
-      });
-
-    return () => controller.abort();
-  }, [token, matchId, router, signOut]);
+  const { data: match } = useApiQuery(
+    (signal) => getMatch(token as string, matchId as number, signal).then((res) => res.data),
+    [token, matchId],
+    {
+      enabled: !!token && matchId != null && !Number.isNaN(matchId),
+      errorMessage: 'Nuk mund të ngarkohet ndeshja.',
+    },
+  );
 
   const home = match?.team?.name ?? params.home ?? '';
   const away = match?.opponent ?? params.away ?? '';
@@ -142,11 +93,11 @@ export default function PlayedMatchScreen() {
     : params.score ?? '';
 
   /* With live data the club is always the home side, so its own goal count decides. */
-  const result = RESULT(C)[
+  const outcome =
     match?.goals_for != null && match?.goals_against != null
-      ? verdict(match.goals_for, match.goals_against)
-      : staticOutcome(listedClubFirst, score)
-  ];
+      ? outcomeFromScore(match.goals_for, match.goals_against)
+      : staticOutcome(listedClubFirst, score);
+  const result = outcome ? RESULT(C)[outcome] : { label: '—', color: C.grayText };
 
   const values = [
     match?.team?.name ?? params.team ?? '',
@@ -154,7 +105,7 @@ export default function PlayedMatchScreen() {
     match?.competition ?? params.comp ?? '',
     match
       ? formatDateTime(match.scheduled_at)
-      : `${formatDate(params.date ?? '')}, ${params.time ?? ''}`,
+      : `${formatSlashDate(params.date ?? '')}, ${params.time ?? ''}`,
   ];
 
   /* The line-up and per-player statistics come with the match; empty until load. */

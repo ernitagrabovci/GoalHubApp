@@ -9,6 +9,7 @@ import { Fonts } from '@/constants/theme';
 import { ApiError } from '@/lib/api/errors';
 import { listChildRatings } from '@/lib/api/children';
 import type { ApiChildRating } from '@/lib/api/types';
+import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -50,16 +51,6 @@ type Row = {
   mesatare: string;
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** `2026-08-12` → `12/08/2026`; an unusable date renders as a dash. */
-function dmy(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-}
-
 /** Every score reads one decimal place, so the columns stay flush. */
 function score(value: number | string | null | undefined): string {
   const n = Number(value);
@@ -70,7 +61,7 @@ function score(value: number | string | null | undefined): string {
 function toRow(r: ApiChildRating): Row {
   return {
     id: r.id,
-    date: dmy(r.rated_at),
+    date: formatNumericDate(r.rated_at),
     taktike: score(r.tactics),
     fizike: score(r.physical),
     teknike: score(r.technique),

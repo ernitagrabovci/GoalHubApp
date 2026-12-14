@@ -1,14 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
-import { ApiError } from '@/lib/api/errors';
 import { getMatch } from '@/lib/api/matches';
-import type { ApiMatch } from '@/lib/api/types';
+import { useApiQuery } from '@/lib/application/use-api-query';
+import { formatDateTime, MONTHS_SHORT_UPPER, pad2 } from '@/lib/domain/date';
 import { positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -43,8 +42,6 @@ const C_LIGHT = {
 
 const INFO_LABELS = ['Kundërshtari', 'Gara', 'Data', 'Vendodhja'];
 
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
 type ColKey = 'goals' | 'assists' | 'minutes' | 'yellow' | 'red' | 'nota';
 
 const COLS: { key: ColKey | 'name'; label: string; width: number }[] = [
@@ -67,23 +64,11 @@ type StatRow = {
   nota: string;
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** An ISO timestamp as "18 Aug 2026, 15:30"; null or unparseable renders a dash. */
-function whenLabel(iso: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  const mon = MONTHS[d.getMonth()];
-  const month = mon.charAt(0).toUpperCase() + mon.slice(1).toLowerCase();
-  return `${pad2(d.getDate())} ${month} ${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
 export default function TrainerPlayedMatchScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { token, signOut } = useSession();
+  const { token } = useSession();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -95,36 +80,14 @@ export default function TrainerPlayedMatchScreen() {
   }>();
 
   const id = params.id ? Number(params.id) : null;
-
-  const [match, setMatch] = useState<ApiMatch | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!token || !id) return;
-    const controller = new AbortController();
-
-    getMatch(token, id, controller.signal)
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setMatch(res.data);
-        setError(null);
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        if (err instanceof ApiError && err.status === 401) {
-          signOut();
-          router.replace('/login');
-          return;
-        }
-        setError(
-          err instanceof ApiError && err.status === 0
-            ? 'Nuk mund të lidhemi me serverin. Kontrollo lidhjen.'
-            : 'Nuk mund të ngarkohet ndeshja.',
-        );
-      });
-
-    return () => controller.abort();
-  }, [token, id, router, signOut]);
+  const { data: match, error } = useApiQuery(
+    (signal) => getMatch(token as string, id as number, signal).then((res) => res.data),
+    [token, id],
+    {
+      enabled: !!token && id != null && !Number.isNaN(id),
+      errorMessage: 'Nuk mund të ngarkohet ndeshja.',
+    },
+  );
 
   /* The fixture's side of the table, once the match is in hand. */
   const teamName = match?.team?.name ?? '';
@@ -144,7 +107,7 @@ export default function TrainerPlayedMatchScreen() {
   const values = [
     rival || '—',
     match?.competition || params.comp || '—',
-    validSched ? whenLabel(match?.scheduled_at ?? null) : params.date ?? '—',
+    validSched ? formatDateTime(match?.scheduled_at ?? null) : params.date ?? '—',
     isHome ? 'Shtëpi' : 'Musafir',
   ];
 
@@ -166,7 +129,7 @@ export default function TrainerPlayedMatchScreen() {
     home,
     away,
     day: validSched ? pad2(validSched.getDate()) : params.date?.split('/')[0] ?? '',
-    mon: validSched ? MONTHS[validSched.getMonth()] : '',
+    mon: validSched ? MONTHS_SHORT_UPPER[validSched.getMonth()] : '',
     time: validSched ? `${pad2(validSched.getHours())}:${pad2(validSched.getMinutes())}` : params.time ?? '',
   };
 

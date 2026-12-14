@@ -24,6 +24,7 @@ import type {
   ApiPlayer,
   PlayerStatRow,
 } from '@/lib/api/types';
+import { formatLongDate } from '@/lib/domain/date';
 import { positionLabel } from '@/lib/player-position';
 import { statusLabel } from '@/lib/player-status';
 import { I, scaled } from '@/lib/responsive';
@@ -70,29 +71,6 @@ const IMG = {
   star: require('@/assets/dashboard/star.png'),
 };
 
-
-const MONTHS = [
-  'janar',
-  'shkurt',
-  'mars',
-  'prill',
-  'maj',
-  'qershor',
-  'korrik',
-  'gusht',
-  'shtator',
-  'tetor',
-  'nëntor',
-  'dhjetor',
-];
-
-/** `2026-08-25` → `25 gusht 2026`; empty/unparseable dates render as a dash. */
-function formatContract(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
 
 const INJURY_LABEL: Record<string, string> = {
   injured: 'i lënduar',
@@ -298,8 +276,8 @@ export default function PlayerProfileScreen() {
     { label: 'Kombësia', value: player?.nationality ?? '—' },
     { label: 'Email', value: player?.email ?? '—' },
     { label: 'Licensa FFK', value: player?.ffk_license ?? '—' },
-    { label: 'Kontrata nga', value: player ? formatContract(player.contract_start) : '—' },
-    { label: 'Kontrata deri', value: player ? formatContract(player.contract_end) : '—' },
+    { label: 'Kontrata nga', value: player ? formatLongDate(player.contract_start) : '—' },
+    { label: 'Kontrata deri', value: player ? formatLongDate(player.contract_end) : '—' },
   ];
 
   return (
@@ -595,9 +573,9 @@ export default function PlayerProfileScreen() {
                         {inj.injury_type}
                       </Text>
                       <Text style={styles.injurySub} numberOfLines={2}>
-                        Lënduar: {formatContract(inj.injury_date)}
+                        Lënduar: {formatLongDate(inj.injury_date)}
                         {inj.expected_return
-                          ? ` - Kthimi i pritshëm: ${formatContract(inj.expected_return)}`
+                          ? ` - Kthimi i pritshëm: ${formatLongDate(inj.expected_return)}`
                           : ''}
                       </Text>
                     </View>

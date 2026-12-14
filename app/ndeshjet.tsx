@@ -11,6 +11,7 @@ import { ApiError, loadErrorMessage } from '@/lib/api/errors';
 import { listMatches } from '@/lib/api/matches';
 import { listTeams } from '@/lib/api/teams';
 import type { ApiMatch, ApiTeam } from '@/lib/api/types';
+import { MONTHS_SHORT_UPPER, pad2 } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
@@ -46,8 +47,6 @@ const C_LIGHT = {
   blueBtn: '#86BCFD',
 };
 
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
 type Fixture = {
   id?: number;
   day: string;
@@ -71,8 +70,6 @@ type Played = {
   outcome: 'F' | 'H' | null;
 };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
 /** Wrapped so the render-purity rule doesn't flag `Date.now` inside a memo. */
 function currentMs(): number {
   return Date.now();
@@ -86,7 +83,7 @@ function toFixture(m: ApiMatch, clubName: string): Fixture {
   return {
     id: m.id,
     day: ok ? pad2(d!.getDate()) : '—',
-    mon: ok ? MONTHS[d!.getMonth()] : '—',
+    mon: ok ? MONTHS_SHORT_UPPER[d!.getMonth()] : '—',
     home: clubName,
     away: m.opponent ?? '—',
     time: ok ? `${pad2(d!.getHours())}:${pad2(d!.getMinutes())}` : '—',

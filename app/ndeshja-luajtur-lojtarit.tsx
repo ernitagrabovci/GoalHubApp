@@ -1,14 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
-import { ApiError } from '@/lib/api/errors';
 import { getMyMatch } from '@/lib/api/matches';
-import type { ApiMatch } from '@/lib/api/types';
+import { useApiQuery } from '@/lib/application/use-api-query';
+import { formatSlashDate } from '@/lib/domain/date';
+import { outcomeFromScore } from '@/lib/domain/match';
 import { positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
@@ -49,16 +49,6 @@ const C_LIGHT = {
   /* The starting-eleven cards. */
   cardGreen: 'rgba(158,253,134,0.20)',
 };
-
-const MONTHS = ['JAN', 'SHK', 'MAR', 'PRI', 'MAJ', 'QER', 'KOR', 'GSH', 'SHT', 'TET', 'NËN', 'DHJ'];
-
-/** "18/08/2026" → "18 Aug 2026". */
-function formatDate(date: string): string {
-  const [day, month, year] = date.split('/');
-  const mon = MONTHS[Number(month) - 1];
-  if (!day || !mon || !year) return date;
-  return `${day} ${mon.charAt(0).toUpperCase()}${mon.slice(1).toLowerCase()} ${year}`;
-}
 
 const RESULT = (C: AppColorsOf<typeof C_LIGHT>) => ({
   F: { label: 'Fitore', color: C.greenText },
@@ -101,7 +91,7 @@ export default function PlayerPlayedMatchScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { user, token, signOut } = useSession();
+  const { user, token } = useSession();
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -115,36 +105,14 @@ export default function PlayerPlayedMatchScreen() {
   }>();
 
   const id = params.id ? Number(params.id) : null;
-
-  const [match, setMatch] = useState<ApiMatch | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!token || !id || Number.isNaN(id)) return;
-    const controller = new AbortController();
-
-    getMyMatch(token, id, controller.signal)
-      .then((res) => {
-        if (controller.signal.aborted) return;
-        setMatch(res.data);
-        setError(null);
-      })
-      .catch((e) => {
-        if (controller.signal.aborted) return;
-        if (e instanceof ApiError && e.status === 401) {
-          signOut();
-          router.replace('/login');
-          return;
-        }
-        setError(
-          e instanceof ApiError && e.status === 0
-            ? 'Nuk mund të lidhemi me serverin. Kontrollo lidhjen.'
-            : 'Nuk mund të ngarkohet ndeshja.',
-        );
-      });
-
-    return () => controller.abort();
-  }, [token, id, router, signOut]);
+  const { data: match, error } = useApiQuery(
+    (signal) => getMyMatch(token as string, id as number, signal).then((res) => res.data),
+    [token, id],
+    {
+      enabled: !!token && id != null && !Number.isNaN(id),
+      errorMessage: 'Nuk mund të ngarkohet ndeshja.',
+    },
+  );
 
   const teamName = match?.team?.name ?? '';
   const opponent = match?.opponent ?? '';
@@ -172,11 +140,7 @@ export default function PlayerPlayedMatchScreen() {
 
   const result =
     match && match.goals_for != null && match.goals_against != null
-      ? match.goals_for > match.goals_against
-        ? RESULT(C).F
-        : match.goals_for < match.goals_against
-          ? RESULT(C).H
-          : RESULT(C).B
+      ? RESULT(C)[outcomeFromScore(match.goals_for, match.goals_against)]
       : null;
 
   const statRows = (match?.player_stats ?? []).map((s) => ({
@@ -234,7 +198,7 @@ export default function PlayerPlayedMatchScreen() {
                   {`vs ${rival}`}
                 </Text>
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  {`${formatDate(dateLabel)}, ${timeLabel}`}
+                  {`${formatSlashDate(dateLabel)}, ${timeLabel}`}
                 </Text>
               </View>
             </View>

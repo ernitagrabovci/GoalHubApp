@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
+import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 
@@ -56,16 +57,6 @@ const LEVEL_TONES: Record<string, { rim: string; wash: string }> = {
 
 const FALLBACK_TONE = { rim: '#2F80ED', wash: 'rgba(47,128,237,0.20)' };
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** An ISO timestamp as "12/08/2026"; null or unparseable renders as a dash. */
-function dmy(iso: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-}
-
 export default function VideoDetailScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -91,7 +82,7 @@ export default function VideoDetailScreen() {
   const trainer = params.trainer || '—';
   const shared = params.shared === '1';
   const description = params.description || '—';
-  const date = dmy(params.date ?? null);
+  const date = formatNumericDate(params.date ?? null);
 
   const tone = LEVEL_TONES[level] ?? FALLBACK_TONE;
 

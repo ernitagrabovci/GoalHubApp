@@ -21,6 +21,7 @@ import {
   updateUser,
 } from '@/lib/api/users';
 import type { UserRole } from '@/lib/api/users';
+import { MONTHS_SHORT, pad2 } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
@@ -205,23 +206,19 @@ function writeErrorText(err: unknown): string {
   return 'Diçka shkoi keq. Provo përsëri.';
 }
 
-const MONTHS_SHORT = [
-  'Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gsh', 'Sht', 'Tet', 'Nën', 'Dhj',
-];
-
 /** `last_login_at` → `Sot, 09:12` / `Dje, 19:05` / `12 Sht, 20:31`; null → `—`. */
 function formatLast(iso: string | null): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
+  const hh = pad2(date.getHours());
+  const mm = pad2(date.getMinutes());
   const now = new Date();
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   if (date.toDateString() === now.toDateString()) return `Sot, ${hh}:${mm}`;
   if (date.toDateString() === yesterday.toDateString()) return `Dje, ${hh}:${mm}`;
-  const day = String(date.getDate()).padStart(2, '0');
+  const day = pad2(date.getDate());
   return `${day} ${MONTHS_SHORT[date.getMonth()]}, ${hh}:${mm}`;
 }
 
