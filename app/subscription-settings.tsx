@@ -164,7 +164,10 @@ export default function SubscriptionSettingsScreen() {
           onPress: () => {
             setCancelling(true);
             cancelSubscription(token)
-              .then(() => load())
+              .then((res) => {
+                appAlert('Abonimi do të anulohet', res.message);
+                return load();
+              })
               .catch((e) => {
                 if (e instanceof ApiError && e.status === 401) {
                   signOut();
