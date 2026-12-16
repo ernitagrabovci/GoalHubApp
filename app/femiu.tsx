@@ -13,6 +13,7 @@ import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, useThemedColor, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Femiu — one child's page, opened from the child's card on the parent home.
@@ -49,6 +50,7 @@ const IMG = {
 };
 
 export default function ChildScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const themed = useThemedColor();
@@ -81,7 +83,7 @@ export default function ChildScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -163,7 +165,7 @@ export default function ChildScreen() {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel={card.title}
+                      accessibilityLabel={tr(card.title)}
                       style={({ pressed }) => [...skin, pressed && styles.pressed]}
                     >
                       {face}

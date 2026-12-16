@@ -1,10 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -20,6 +25,8 @@ import { useSession } from '@/lib/session';
 import { needsSubscription } from '@/lib/subscription-access';
 import { useTheme } from '@/lib/theme';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Pagesa e abonimit — the club's plan picker.
@@ -101,6 +108,7 @@ const PLANS: Plan[] = [
 ];
 
 export default function SubscriptionPaymentScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -132,7 +140,7 @@ export default function SubscriptionPaymentScreen() {
     try {
       const fresh = await refresh();
       if (!fresh) {
-        Alert.alert('Nuk mund të lidhemi me serverin', 'Kontrollo lidhjen dhe provo përsëri.');
+        appAlert('Nuk mund të lidhemi me serverin', 'Kontrollo lidhjen dhe provo përsëri.');
         return;
       }
       // The lock lifts only once the club is actually paid. A fresh club's
@@ -142,12 +150,12 @@ export default function SubscriptionPaymentScreen() {
         router.replace('/');
         return;
       }
-      Alert.alert(
+      appAlert(
         'Abonimi nuk është aktiv',
         'Pagesa ende nuk është konfirmuar. Provo përsëri pas pak ose përfundo pagesën.',
       );
     } catch {
-      Alert.alert('Nuk mund të lidhemi me serverin', 'Kontrollo lidhjen dhe provo përsëri.');
+      appAlert('Nuk mund të lidhemi me serverin', 'Kontrollo lidhjen dhe provo përsëri.');
     } finally {
       setChecking(false);
     }
@@ -175,7 +183,7 @@ export default function SubscriptionPaymentScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -320,7 +328,7 @@ export default function SubscriptionPaymentScreen() {
                 onPress={() => setSelected(null)}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Mbyll"
+                accessibilityLabel={tr('Mbyll')}
                 style={({ pressed }) => [styles.sheetClose, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="close" size={I(18)} color={C.textText} />

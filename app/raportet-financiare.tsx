@@ -17,6 +17,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Kuotat e anëtarësisë — the club's collection report, opened from "Shiko të
@@ -80,6 +81,7 @@ function payRate(collected: number, pending: number): string {
 }
 
 export default function FinancialReportsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -217,7 +219,7 @@ export default function FinancialReportsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -305,7 +307,7 @@ export default function FinancialReportsScreen() {
                   <Pressable
                     onPress={() => setOpen(open === pick.key ? null : pick.key)}
                     accessibilityRole="button"
-                    accessibilityLabel={pick.key === 'year' ? 'Viti' : 'Muaji'}
+                    accessibilityLabel={tr(pick.key === 'year' ? 'Viti' : 'Muaji')}
                     style={({ pressed }) => [styles.pickBox, pressed && styles.pressed]}
                   >
                     <Text style={styles.pickText} numberOfLines={1}>
@@ -332,7 +334,7 @@ export default function FinancialReportsScreen() {
                                 setOpen(null);
                               }}
                               accessibilityRole="button"
-                              accessibilityLabel={o}
+                              accessibilityLabel={tr(o)}
                               style={[styles.pickOpt, active && styles.pickOptActive]}
                             >
                               <Text
@@ -353,7 +355,7 @@ export default function FinancialReportsScreen() {
               <Pressable
                 onPress={runSearch}
                 accessibilityRole="button"
-                accessibilityLabel="Kërko"
+                accessibilityLabel={tr('Kërko')}
                 style={({ pressed }) => [styles.searchBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.searchBtnText}>Kërko</Text>
@@ -403,7 +405,7 @@ export default function FinancialReportsScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -469,7 +471,7 @@ export default function FinancialReportsScreen() {
                     onPress={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={page <= 1}
                     accessibilityRole="button"
-                    accessibilityLabel="Faqja e mëparshme"
+                    accessibilityLabel={tr('Faqja e mëparshme')}
                     hitSlop={8}
                     style={({ pressed }) => [
                       styles.pagerArrow,
@@ -485,7 +487,7 @@ export default function FinancialReportsScreen() {
                       key={p}
                       onPress={() => setPage(p)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Faqja ${p}`}
+                      accessibilityLabel={tr(`Faqja ${p}`)}
                       style={({ pressed }) => [
                         styles.pageSq,
                         p === page && styles.pageSqOn,
@@ -500,7 +502,7 @@ export default function FinancialReportsScreen() {
                     onPress={() => setPage((p) => Math.min(lastPage, p + 1))}
                     disabled={page >= lastPage}
                     accessibilityRole="button"
-                    accessibilityLabel="Faqja tjetër"
+                    accessibilityLabel={tr('Faqja tjetër')}
                     hitSlop={8}
                     style={({ pressed }) => [
                       styles.pagerArrow,

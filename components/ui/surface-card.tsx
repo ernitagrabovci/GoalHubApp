@@ -5,6 +5,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Radius, Spacing, type ThemeColors } from '@/constants/theme';
 import { useThemedStyles } from '@/lib/theme';
+import { useLanguage } from '@/lib/i18n';
 
 type Props = {
   children: ReactNode;
@@ -25,6 +26,7 @@ export function SurfaceCard({
   accent,
   padding = 'md',
 }: Props) {
+  const { tr } = useLanguage();
   const styles = useThemedStyles(createStyles);
   const pad =
     padding === 'none' ? undefined : padding === 'sm' ? styles.padSm : padding === 'lg' ? styles.padLg : styles.padMd;
@@ -41,7 +43,7 @@ export function SurfaceCard({
       <AnimatedPressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={accessibilityLabel ? tr(accessibilityLabel) : undefined}
         style={[styles.card, pad, style]}
       >
         {body}

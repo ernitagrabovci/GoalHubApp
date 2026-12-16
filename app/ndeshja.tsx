@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -15,6 +15,8 @@ import { formatDateTime, monthName } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One upcoming match — opened from "Shiko" on the ndeshjet page. The fixture
@@ -52,6 +54,7 @@ function teamFromComp(comp: string, clubName: string): string {
 }
 
 export default function MatchViewScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -136,13 +139,13 @@ export default function MatchViewScreen() {
           e instanceof ApiError && e.message
             ? e.message
             : 'Ndeshja nuk mund të fshihet.';
-        Alert.alert('Nuk mund të fshihet', text);
+        appAlert('Nuk mund të fshihet', text);
       });
   };
 
   const confirmDelete = () => {
     if (deleting) return;
-    Alert.alert('Fshi ndeshjen', 'A jeni i sigurt që dëshironi ta fshini këtë ndeshje?', [
+    appAlert('Fshi ndeshjen', 'A jeni i sigurt që dëshironi ta fshini këtë ndeshje?', [
       { text: 'Anulo', style: 'cancel' },
       { text: 'Fshi', style: 'destructive', onPress: runDelete },
     ]);
@@ -160,7 +163,7 @@ export default function MatchViewScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -191,7 +194,7 @@ export default function MatchViewScreen() {
                 onPress={() => setEditing(true)}
                 disabled={!match}
                 accessibilityRole="button"
-                accessibilityLabel="Edito ndeshjen"
+                accessibilityLabel={tr('Edito ndeshjen')}
                 style={({ pressed }) => [
                   styles.editBtn,
                   !match && styles.btnOff,
@@ -204,7 +207,7 @@ export default function MatchViewScreen() {
                 onPress={confirmDelete}
                 disabled={deleting || !match}
                 accessibilityRole="button"
-                accessibilityLabel="Fshi ndeshjen"
+                accessibilityLabel={tr('Fshi ndeshjen')}
                 style={({ pressed }) => [
                   styles.deleteBtn,
                   (!match || deleting) && styles.btnOff,

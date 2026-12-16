@@ -26,6 +26,7 @@ import { statusLabel } from '@/lib/player-status';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { trainingDate, trainingTime, typeName } from '@/lib/trainings';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * GoalHub Parent Home Dashboard (Prindi)
@@ -64,6 +65,7 @@ const IMG = {
    ========================================================= */
 
 export function ParentHome() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(DashboardC);
   const styles = usePaletteStyles(createStyles, C);
@@ -306,7 +308,7 @@ export function ParentHome() {
                 <Pressable
                   onPress={retry}
                   accessibilityRole="button"
-                  accessibilityLabel="Provo përsëri"
+                  accessibilityLabel={tr('Provo përsëri')}
                   style={({ pressed }) => [styles.loadRetry, pressed && styles.pressed]}
                 >
                   <Text style={styles.loadRetryText}>Provo përsëri</Text>

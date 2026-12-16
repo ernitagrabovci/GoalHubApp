@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as DocumentPicker from 'expo-document-picker';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -21,6 +23,8 @@ import type { ApiPlayer, ApiTeam, PlayerPeriods } from '@/lib/api/types';
 import type { PickedFile } from '@/lib/api/upload';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The register-payment dialog, shared by the admin's Pagesat tab and the
@@ -149,6 +153,7 @@ export function RegisterPaymentModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { tr } = useLanguage();
   const MO = useAppColors(MO_LIGHT);
   const styles = usePaletteStyles(createStyles, MO);
   const router = useRouter();
@@ -454,7 +459,7 @@ export function RegisterPaymentModal({
           <Pressable
             onPress={pickDoc}
             accessibilityRole="button"
-            accessibilityLabel="Ngarko dokumentin e pagesës"
+            accessibilityLabel={tr('Ngarko dokumentin e pagesës')}
             style={({ pressed }) => [styles.pmFileBtn, pressed && styles.pressed]}
           >
             <View style={styles.pmFileCircle}>

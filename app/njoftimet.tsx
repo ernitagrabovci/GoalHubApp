@@ -2,14 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -32,6 +34,9 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The admin's system notifications — opened from the bell in the home header.
@@ -151,6 +156,7 @@ function inThisMonth(iso: string | null): boolean {
 }
 
 export default function NotificationsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
@@ -298,7 +304,7 @@ export default function NotificationsScreen() {
       const res = await sendNotification(token, input);
       setComposing(false);
       setReloadKey((k) => k + 1);
-      Alert.alert('Njoftimi u dërgua', res.message);
+      appAlert('Njoftimi u dërgua', res.message);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         signOut();
@@ -320,7 +326,7 @@ export default function NotificationsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -422,7 +428,7 @@ export default function NotificationsScreen() {
               <Pressable
                 onPress={() => setComposing(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Njoftim i ri"
+                accessibilityLabel={tr('Njoftim i ri')}
                 style={({ pressed }) => [styles.controlBtn, pressed && styles.pressed]}
               >
                 <View style={styles.plusCircle}>
@@ -435,7 +441,7 @@ export default function NotificationsScreen() {
                 onPress={markAllRead}
                 disabled={!unread || markingRead}
                 accessibilityRole="button"
-                accessibilityLabel="Shëno të lexuara"
+                accessibilityLabel={tr('Shëno të lexuara')}
                 style={({ pressed }) => [
                   styles.controlBtn,
                   (!unread || markingRead) && styles.controlOff,
@@ -494,7 +500,7 @@ export default function NotificationsScreen() {
                         <Pressable
                           onPress={retry}
                           accessibilityRole="button"
-                          accessibilityLabel="Provo përsëri"
+                          accessibilityLabel={tr('Provo përsëri')}
                           style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                         >
                           <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -541,7 +547,7 @@ export default function NotificationsScreen() {
                     <Pressable
                       onPress={retry}
                       accessibilityRole="button"
-                      accessibilityLabel="Provo përsëri"
+                      accessibilityLabel={tr('Provo përsëri')}
                       style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                     >
                       <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -593,7 +599,7 @@ export default function NotificationsScreen() {
                   onPress={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -609,7 +615,7 @@ export default function NotificationsScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       styles.pageSq,
                       p === page && styles.pageSqOn,
@@ -624,7 +630,7 @@ export default function NotificationsScreen() {
                   onPress={() => setPage((p) => Math.min(lastPage, p + 1))}
                   disabled={page >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -648,7 +654,7 @@ export default function NotificationsScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setComposing(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <NewNotificationModal
             teams={teams}

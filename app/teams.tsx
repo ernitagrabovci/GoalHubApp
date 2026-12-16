@@ -2,15 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,6 +33,9 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Lista e ekipeve — opened from the admin dashboard's "Ekipet → Shiko të
@@ -163,6 +167,7 @@ async function loadStaff(token: string, signal: AbortSignal): Promise<ApiMember[
 }
 
 export default function TeamsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -253,7 +258,7 @@ export default function TeamsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -341,7 +346,7 @@ export default function TeamsScreen() {
             <Pressable
               onPress={() => setModal({ title: 'Krijo ekip' })}
               accessibilityRole="button"
-              accessibilityLabel="Shto ekip të ri"
+              accessibilityLabel={tr('Shto ekip të ri')}
               style={({ pressed }) => [styles.newTeam, pressed && styles.pressed]}
             >
               <View style={styles.newTeamPlus}>
@@ -391,7 +396,7 @@ export default function TeamsScreen() {
               <Pressable
                 onPress={() => router.push('/transferimet')}
                 accessibilityRole="button"
-                accessibilityLabel="Hap transferimet"
+                accessibilityLabel={tr('Hap transferimet')}
                 style={({ pressed }) => [styles.transferBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.transferBtnText}>Vazhdo</Text>
@@ -648,6 +653,7 @@ function TeamModal({
   onSaved: () => void;
   onExpired: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [name, setName] = useState(team?.name ?? '');
@@ -688,7 +694,7 @@ function TeamModal({
 
   function confirmDelete() {
     if (!team || busy) return;
-    Alert.alert(
+    appAlert(
       'Fshi ekipin',
       `A jeni i sigurt që dëshironi të fshini "${team.name}"?`,
       [
@@ -747,7 +753,7 @@ function TeamModal({
               onPress={() => onPick(active ? null : o.id)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={o.name}
+              accessibilityLabel={tr(o.name)}
               hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
               style={({ pressed }) => [
                 styles.chip,
@@ -772,7 +778,7 @@ function TeamModal({
         style={[styles.ovFill, styles.ovDim]}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Mbylle dritaren"
+        accessibilityLabel={tr('Mbylle dritaren')}
       />
 
       <View style={styles.popCard}>
@@ -821,7 +827,7 @@ function TeamModal({
                   onPress={() => setColorHex(color)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={`Ngjyra ${color}`}
+                  accessibilityLabel={tr(`Ngjyra ${color}`)}
                   hitSlop={2}
                   style={[styles.swatchOuter, active && styles.swatchSelected]}
                 >

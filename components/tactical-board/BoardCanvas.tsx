@@ -1,8 +1,16 @@
 /* eslint-disable react-hooks/refs -- the single gesture surface is memoized
    once; its handlers read the latest board/drag state through refs at event
    time (never during render) so an active drag survives re-renders. */
-import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  Fragment,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { StyleSheet,
+  View,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Circle, Line, Polygon, Rect } from 'react-native-svg';
 
@@ -24,6 +32,7 @@ import {
 import { teamColor } from '@/lib/tactical/factories';
 import type { BoardObject, Phase, Vec2 } from '@/lib/tactical/types';
 import type { BoardDocument } from '@/lib/tactical/use-board-document';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 type Props = {
   board: BoardDocument;

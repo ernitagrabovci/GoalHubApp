@@ -19,6 +19,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Kartela mjekësore — opened from the medical card on the admin dashboard.
@@ -102,6 +103,7 @@ function latestPerPlayer(list: ApiInjury[]): ApiInjury[] {
 }
 
 export default function MedicalCardScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -259,7 +261,7 @@ export default function MedicalCardScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -420,7 +422,7 @@ export default function MedicalCardScreen() {
                     key={key}
                     onPress={() => setOpenFilter((cur) => (cur === key ? null : key))}
                     accessibilityRole="button"
-                    accessibilityLabel={`Filtro sipas ${key === 'team' ? 'ekipit' : 'statusit'}`}
+                    accessibilityLabel={tr(`Filtro sipas ${key === 'team' ? 'ekipit' : 'statusit'}`)}
                     hitSlop={{ top: 2, bottom: 2 }}
                     style={({ pressed }) => [
                       styles.filterBtn,
@@ -456,7 +458,7 @@ export default function MedicalCardScreen() {
                         key={String(item.value)}
                         onPress={() => applyFilter(openFilter, item.value)}
                         accessibilityRole="button"
-                        accessibilityLabel={item.label}
+                        accessibilityLabel={tr(item.label)}
                         hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                         style={({ pressed }) => [
                           styles.filterChip,
@@ -556,7 +558,7 @@ export default function MedicalCardScreen() {
                               })
                             }
                             accessibilityRole="button"
-                            accessibilityLabel={`Shiko lëndimin e ${name}`}
+                            accessibilityLabel={tr(`Shiko lëndimin e ${name}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                             style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
                           >
@@ -585,7 +587,7 @@ export default function MedicalCardScreen() {
                     onPress={() => setPage(current - 1)}
                     disabled={current <= 1}
                     accessibilityRole="button"
-                    accessibilityLabel="Faqja e mëparshme"
+                    accessibilityLabel={tr('Faqja e mëparshme')}
                     hitSlop={12}
                     style={({ pressed }) => [
                       styles.pagerArrow,
@@ -602,7 +604,7 @@ export default function MedicalCardScreen() {
                     onPress={() => setPage(current + 1)}
                     disabled={current >= lastPage}
                     accessibilityRole="button"
-                    accessibilityLabel="Faqja tjetër"
+                    accessibilityLabel={tr('Faqja tjetër')}
                     hitSlop={12}
                     style={({ pressed }) => [
                       styles.pagerArrow,

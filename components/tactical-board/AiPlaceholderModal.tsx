@@ -1,7 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Tactical } from '@/constants/tactical-theme';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 type Props = {
   visible: boolean;
@@ -9,6 +11,7 @@ type Props = {
 };
 
 export function AiPlaceholderModal({ visible, onClose }: Props) {
+  const { tr } = useLanguage();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -27,7 +30,7 @@ export function AiPlaceholderModal({ visible, onClose }: Props) {
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Kuptoj"
+            accessibilityLabel={tr('Kuptoj')}
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           >
             <Text style={styles.buttonText}>Kuptoj</Text>

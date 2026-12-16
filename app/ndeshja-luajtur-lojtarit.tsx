@@ -13,6 +13,7 @@ import { positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * A played match — opened from "Shiko" on the results table of the player's
@@ -88,6 +89,7 @@ function MyStat({
 }
 
 export default function PlayerPlayedMatchScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -183,7 +185,7 @@ export default function PlayerPlayedMatchScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

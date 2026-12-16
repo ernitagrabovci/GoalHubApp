@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
+import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +23,9 @@ import { LEVEL_TO_API, levelLabel, typeLabel } from '@/lib/library';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Libraria e trajnimeve — opened from "Libraria" on the trainer's Akademia
@@ -80,6 +85,7 @@ function pageWindow(current: number, last: number, span = 4): number[] {
 }
 
 export default function TrainerLibraryScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -146,7 +152,7 @@ export default function TrainerLibraryScreen() {
   /* Deleting a material asks first, then reloads the current page. */
   const confirmDelete = (m: ApiTrainingMaterial) => {
     if (!token) return;
-    Alert.alert('Fshij materialin', `A jeni i sigurt që dëshironi ta fshini "${m.title}"?`, [
+    appAlert('Fshij materialin', `A jeni i sigurt që dëshironi ta fshini "${m.title}"?`, [
       { text: 'Anulo', style: 'cancel' },
       {
         text: 'Fshij',
@@ -160,7 +166,7 @@ export default function TrainerLibraryScreen() {
                 router.replace('/login');
                 return;
               }
-              Alert.alert(
+              appAlert(
                 'Veprimi dështoi',
                 e instanceof ApiError && e.status !== 0 && e.message
                   ? e.message
@@ -183,7 +189,7 @@ export default function TrainerLibraryScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -210,7 +216,7 @@ export default function TrainerLibraryScreen() {
             <Pressable
               onPress={() => router.push('/shto-material-trajner' as never)}
               accessibilityRole="button"
-              accessibilityLabel="Shto material"
+              accessibilityLabel={tr('Shto material')}
               hitSlop={{ top: 5, bottom: 5 }}
               style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
             >
@@ -236,7 +242,7 @@ export default function TrainerLibraryScreen() {
                       setPage(1);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={`Filtro: ${l}`}
+                    accessibilityLabel={tr(`Filtro: ${l}`)}
                     style={({ pressed }) => [
                       styles.chip,
                       active && styles.chipActive,
@@ -259,7 +265,7 @@ export default function TrainerLibraryScreen() {
                 <Pressable
                   onPress={() => setCatOpen(!catOpen)}
                   accessibilityRole="button"
-                  accessibilityLabel="Kategoria"
+                  accessibilityLabel={tr('Kategoria')}
                   style={({ pressed }) => [styles.catBox, pressed && styles.pressed]}
                 >
                   <Text style={styles.catText} numberOfLines={1}>
@@ -281,7 +287,7 @@ export default function TrainerLibraryScreen() {
                             setPage(1);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={c}
+                          accessibilityLabel={tr(c)}
                           style={[styles.catOpt, active && styles.catOptActive]}
                         >
                           <Text
@@ -302,7 +308,7 @@ export default function TrainerLibraryScreen() {
                   style={styles.searchInput}
                   placeholder="Kërko material..."
                   placeholderTextColor={C.grayText}
-                  accessibilityLabel="Kërko material"
+                  accessibilityLabel={tr('Kërko material')}
                   value={searchInput}
                   onChangeText={setSearchInput}
                 />
@@ -376,7 +382,7 @@ export default function TrainerLibraryScreen() {
                             } as never)
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Edito ${m.title}`}
+                          accessibilityLabel={tr(`Edito ${m.title}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.actEdit, pressed && styles.pressed]}
                         >
@@ -385,7 +391,7 @@ export default function TrainerLibraryScreen() {
                         <Pressable
                           onPress={() => confirmDelete(m)}
                           accessibilityRole="button"
-                          accessibilityLabel={`Fshij ${m.title}`}
+                          accessibilityLabel={tr(`Fshij ${m.title}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.actDel, pressed && styles.pressed]}
                         >
@@ -405,7 +411,7 @@ export default function TrainerLibraryScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -421,7 +427,7 @@ export default function TrainerLibraryScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -435,7 +441,7 @@ export default function TrainerLibraryScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,

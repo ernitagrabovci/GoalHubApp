@@ -12,6 +12,7 @@ import type { ActivityReport } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Aktiviteti — opened from "Vazhdo" on the Aktiviteti card over on the users
@@ -129,6 +130,7 @@ function ActivityRow({ entry }: { entry: Entry }) {
 }
 
 export default function ActivityScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -190,7 +192,7 @@ export default function ActivityScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -228,7 +230,7 @@ export default function ActivityScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -290,7 +292,7 @@ export default function ActivityScreen() {
               <Pressable
                 onPress={() => router.push('/perdoruesit')}
                 accessibilityRole="button"
-                accessibilityLabel="Shiko të gjithë përdoruesit"
+                accessibilityLabel={tr('Shiko të gjithë përdoruesit')}
                 style={({ pressed }) => [styles.footer, pressed && styles.pressed]}
               >
                 <Text style={styles.footerText}>Shiko të gjithë përdoruesit</Text>

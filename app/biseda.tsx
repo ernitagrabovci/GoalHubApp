@@ -1,15 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
 import {
-  Alert,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
+import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
   type ScrollViewInstance,
 } from 'react-native';
@@ -32,6 +38,9 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * A single conversation — opened by tapping a row on the Mesazhet page.
@@ -121,6 +130,7 @@ export default function ConversationScreen() {
 }
 
 function Conversation() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -258,7 +268,7 @@ function Conversation() {
       router.replace('/login');
       return;
     }
-    Alert.alert(
+    appAlert(
       'Veprimi dështoi',
       e instanceof ApiError && e.status !== 0
         ? e.message
@@ -292,7 +302,7 @@ function Conversation() {
   const removeMsg = (msg: Msg) => {
     if (!token) return;
 
-    Alert.alert('Fshij mesazhin', 'Ky mesazh do të fshihet për të gjithë.', [
+    appAlert('Fshij mesazhin', 'Ky mesazh do të fshihet për të gjithë.', [
       { text: 'Anulo', style: 'cancel' },
       {
         text: 'Fshij',
@@ -336,7 +346,7 @@ function Conversation() {
     const body = editText.trim();
     if (!token || !editingId) return;
     if (!body) {
-      Alert.alert('Mesazhi është bosh', 'Shkruaj tekstin e mesazhit para se ta ruash.');
+      appAlert('Mesazhi është bosh', 'Shkruaj tekstin e mesazhit para se ta ruash.');
       return;
     }
 
@@ -375,7 +385,7 @@ function Conversation() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -430,7 +440,7 @@ function Conversation() {
                       onPress={() => setSelected(isSelected ? null : msg.id)}
                       disabled={!!msg.deleted || editingId === msg.id}
                       accessibilityRole="button"
-                      accessibilityLabel={`Mesazhi: ${msg.text}`}
+                      accessibilityLabel={tr(`Mesazhi: ${msg.text}`)}
                       style={[
                         styles.bubble,
                         msg.mine ? styles.bubbleMine : styles.bubbleTheirs,
@@ -450,7 +460,7 @@ function Conversation() {
                             <Pressable
                               onPress={cancelEdit}
                               accessibilityRole="button"
-                              accessibilityLabel="Anulo ndryshimin"
+                              accessibilityLabel={tr('Anulo ndryshimin')}
                               hitSlop={10}
                             >
                               <Text style={styles.barBtnText}>Anulo</Text>
@@ -458,7 +468,7 @@ function Conversation() {
                             <Pressable
                               onPress={saveEdit}
                               accessibilityRole="button"
-                              accessibilityLabel="Ruaj ndryshimin"
+                              accessibilityLabel={tr('Ruaj ndryshimin')}
                               hitSlop={10}
                             >
                               <Text style={[styles.barBtnText, styles.barBtnSave]}>Ruaj</Text>
@@ -502,7 +512,7 @@ function Conversation() {
                               key={emoji}
                               onPress={() => pickReaction(msg, emoji)}
                               accessibilityRole="button"
-                              accessibilityLabel={`Reagim ${emoji}`}
+                              accessibilityLabel={tr(`Reagim ${emoji}`)}
                               hitSlop={{ top: 4, bottom: 4 }}
                               style={({ pressed }) => [styles.emojiBtn, pressed && styles.pressed]}
                             >
@@ -516,7 +526,7 @@ function Conversation() {
                             <Pressable
                               onPress={() => startEdit(msg)}
                               accessibilityRole="button"
-                              accessibilityLabel="Ndrysho mesazhin"
+                              accessibilityLabel={tr('Ndrysho mesazhin')}
                               hitSlop={{ top: 7, bottom: 7 }}
                               style={({ pressed }) => [styles.barBtn, pressed && styles.pressed]}
                             >
@@ -525,7 +535,7 @@ function Conversation() {
                             <Pressable
                               onPress={() => removeMsg(msg)}
                               accessibilityRole="button"
-                              accessibilityLabel="Fshij mesazhin"
+                              accessibilityLabel={tr('Fshij mesazhin')}
                               hitSlop={{ top: 7, bottom: 7 }}
                               style={({ pressed }) => [styles.barBtn, pressed && styles.pressed]}
                             >
@@ -565,7 +575,7 @@ function Conversation() {
               onPress={send}
               disabled={sending}
               accessibilityRole="button"
-              accessibilityLabel="Dërgo mesazhin"
+              accessibilityLabel={tr('Dërgo mesazhin')}
               style={({ pressed }) => [
                 styles.sendBtn,
                 sending && styles.sendOff,

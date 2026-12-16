@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import {
+  useEffect,
+  useState,
+} from 'react';
+import { Animated,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Fonts, Radius, Spacing, type ThemeColors } from '@/constants/theme';
 import { Easings, Motion, useReducedMotion } from '@/lib/motion';
 import { useTheme, useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 /** Horizontal progress bar — label + value on top, fill below. */
 export function StatBar({
@@ -21,6 +29,7 @@ export function StatBar({
   /** Text shown next to the label; defaults to the numeric value. */
   display?: string;
 }) {
+  const { tr } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const reduced = useReducedMotion();
@@ -47,7 +56,7 @@ export function StatBar({
       <View
         style={styles.barTrack}
         accessibilityRole="progressbar"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         accessibilityValue={{ min: 0, max, now: value }}
       >
         <Animated.View
@@ -83,6 +92,7 @@ export function Ring({
   label?: string;
   sublabel?: string;
 }) {
+  const { tr } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const accent = color ?? colors.mint;
@@ -96,7 +106,7 @@ export function Ring({
     <View
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
       accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessibilityLabel={label ? tr(label) : undefined}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
     >
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>

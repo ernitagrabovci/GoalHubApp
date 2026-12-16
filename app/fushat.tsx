@@ -1,13 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { BlurView } from 'expo-blur';
-import { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -25,6 +27,9 @@ import type {
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Fushat e stërvitjes — opened from the club profile's "Fushat e stërvitjes"
@@ -247,6 +252,7 @@ function errorText(error: unknown): string {
 }
 
 export default function FushatScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -306,7 +312,7 @@ export default function FushatScreen() {
 
   const removeField = (field: Field) => {
     if (!token) return;
-    Alert.alert(
+    appAlert(
       'Fshi fushën',
       `A jeni i sigurt që dëshironi të fshini "${field.name}"?`,
       [
@@ -324,7 +330,7 @@ export default function FushatScreen() {
               });
             } catch (e) {
               if (handleAuthError(e)) return;
-              Alert.alert('Nuk u fshi', errorText(e));
+              appAlert('Nuk u fshi', errorText(e));
             }
           },
         },
@@ -382,7 +388,7 @@ export default function FushatScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -512,7 +518,7 @@ export default function FushatScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setModal(null)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <FieldModal
             mode={modal.mode}

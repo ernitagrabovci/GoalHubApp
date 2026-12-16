@@ -1,5 +1,8 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -9,6 +12,7 @@ import { useLanguage } from '@/lib/i18n';
 import { ALL_MODULES, modulesForRole } from '@/lib/modules';
 import { useSession } from '@/lib/session';
 import { useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 export default function ModulesScreen() {
   const router = useRouter();

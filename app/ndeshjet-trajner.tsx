@@ -2,13 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -25,6 +28,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Ndeshjet — the trainer's own copy of the matches page, opened from the
@@ -195,6 +200,7 @@ function resultOf(score: string, C: AppColorsOf<typeof C_LIGHT>) {
 }
 
 export default function TrainerMatchesScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
@@ -324,7 +330,7 @@ export default function TrainerMatchesScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -423,7 +429,7 @@ export default function TrainerMatchesScreen() {
                 setAdding(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Shto ndeshje"
+              accessibilityLabel={tr('Shto ndeshje')}
               style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
             >
               <Text style={styles.addBtnText} numberOfLines={1}>
@@ -501,7 +507,7 @@ export default function TrainerMatchesScreen() {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel="Shiko ndeshjen"
+                      accessibilityLabel={tr('Shiko ndeshjen')}
                       hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
                       style={({ pressed }) => [styles.rowBtn, styles.shikoBtn, pressed && styles.pressed]}
                     >
@@ -515,7 +521,7 @@ export default function TrainerMatchesScreen() {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel="Fut rezultatin"
+                      accessibilityLabel={tr('Fut rezultatin')}
                       hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
                       style={({ pressed }) => [styles.rowBtn, styles.resultBtn, pressed && styles.pressed]}
                     >
@@ -617,7 +623,7 @@ export default function TrainerMatchesScreen() {
                               })
                             }
                             accessibilityRole="button"
-                            accessibilityLabel="Shiko ndeshjen"
+                            accessibilityLabel={tr('Shiko ndeshjen')}
                             hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
                             style={({ pressed }) => [styles.rowBtn, pressed && styles.pressed]}
                           >
@@ -643,7 +649,7 @@ export default function TrainerMatchesScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setAdding(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <AddMatchModal
             comps={compOptions}
@@ -671,6 +677,7 @@ function TableState({
   empty: string;
   onRetry: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -687,7 +694,7 @@ function TableState({
           <Pressable
             onPress={onRetry}
             accessibilityRole="button"
-            accessibilityLabel="Provo përsëri"
+            accessibilityLabel={tr('Provo përsëri')}
             style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
           >
             <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -717,6 +724,7 @@ function AddMatchModal({
   onClose: () => void;
   onSave: (d: MatchDraft) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -771,7 +779,7 @@ function AddMatchModal({
           onChangeText={setRival}
           allowFontScaling={false}
           style={styles.nmInput}
-          accessibilityLabel="Kundërshtari"
+          accessibilityLabel={tr('Kundërshtari')}
           placeholder="Emri i ekipit kundërshtar"
           placeholderTextColor={MO.phText}
         />
@@ -800,7 +808,7 @@ function AddMatchModal({
           allowFontScaling={false}
           style={styles.nmTextarea}
           textAlignVertical="top"
-          accessibilityLabel="Shenime"
+          accessibilityLabel={tr('Shenime')}
         />
 
         <View style={styles.nmActions}>
@@ -859,6 +867,7 @@ function isoDateTime(c: Clock): string | null {
 
 /** "DD/MM/YY ---- HH:MM" on one line, the same shape wherever a moment is asked for. */
 function ClockBoxes({ value, onChange }: { value: Clock; onChange: (next: Clock) => void }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -878,7 +887,7 @@ function ClockBoxes({ value, onChange }: { value: Clock; onChange: (next: Clock)
       keyboardType="number-pad"
       allowFontScaling={false}
       style={styles.nmDateBox}
-      accessibilityLabel={CLOCK_LABELS[key]}
+      accessibilityLabel={tr(CLOCK_LABELS[key])}
     />
   );
 
@@ -907,6 +916,7 @@ function NMSelect({
   options: string[];
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -918,7 +928,7 @@ function NMSelect({
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`Zgjidh opsionin, aktualisht ${value}`}
+        accessibilityLabel={tr(`Zgjidh opsionin, aktualisht ${value}`)}
         style={({ pressed }) => [styles.nmSel, pressed && styles.pressed]}
       >
         <Text style={styles.nmSelText} numberOfLines={1}>

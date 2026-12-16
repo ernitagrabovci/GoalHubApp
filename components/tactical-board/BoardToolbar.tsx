@@ -1,8 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Tactical } from '@/constants/tactical-theme';
 import type { PitchMode } from '@/lib/tactical/types';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 const SPEEDS = [1, 2, 3, 5, 8];
 
@@ -62,12 +64,13 @@ function IconButton({
   disabled?: boolean;
   tint?: string;
 }) {
+  const { tr } = useLanguage();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.iconBtn,
@@ -91,11 +94,12 @@ function LabelButton({
   onPress: () => void;
   tone?: 'plain' | 'save' | 'ai';
 }) {
+  const { tr } = useLanguage();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       style={({ pressed }) => [
         styles.labelBtn,
         tone === 'save' && styles.saveBtn,
@@ -123,6 +127,7 @@ function LabelButton({
 }
 
 export function BoardToolbar(props: Props) {
+  const { tr } = useLanguage();
   const {
     landscape,
     onBack,
@@ -158,8 +163,8 @@ export function BoardToolbar(props: Props) {
         onLongPress={onTimerReset}
         delayLongPress={400}
         accessibilityRole="button"
-        accessibilityLabel="Kohëmatësi"
-        accessibilityHint="Shtyp për të nisur ose ndalur, mbaj shtypur për të rinisur"
+        accessibilityLabel={tr('Kohëmatësi')}
+        accessibilityHint={tr('Shtyp për të nisur ose ndalur, mbaj shtypur për të rinisur')}
         style={({ pressed }) => [
           styles.timer,
           timerRunning && styles.timerRunning,
@@ -188,7 +193,7 @@ export function BoardToolbar(props: Props) {
           onSpeedChange(SPEEDS[(i + 1) % SPEEDS.length]);
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Shpejtësia ${speed}x`}
+        accessibilityLabel={tr(`Shpejtësia ${speed}x`)}
         style={({ pressed }) => [styles.speed, pressed && styles.pressed]}
       >
         <Text style={styles.speedX}>x</Text>
@@ -227,7 +232,7 @@ export function BoardToolbar(props: Props) {
         onPress={onSave}
         disabled={saving}
         accessibilityRole="button"
-        accessibilityLabel="Ruaj ushtrimin"
+        accessibilityLabel={tr('Ruaj ushtrimin')}
         style={({ pressed }) => [
           styles.labelBtn,
           styles.saveBtn,

@@ -1,11 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +22,8 @@ import { getMatch, saveMatchResult, type MatchStatInput } from '@/lib/api/matche
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Fut rezultatin — opened from the button of the same name on the trainer's
@@ -81,6 +88,7 @@ function numOr(value: string, fallback: number): number {
 }
 
 export default function EnterResultScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -236,7 +244,7 @@ export default function EnterResultScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -403,7 +411,7 @@ export default function EnterResultScreen() {
               onPress={save}
               disabled={saving}
               accessibilityRole="button"
-              accessibilityLabel="Ruaj rezultatin"
+              accessibilityLabel={tr('Ruaj rezultatin')}
               style={({ pressed }) => [
                 styles.saveBtn,
                 saving && styles.saveBtnOff,
@@ -440,6 +448,7 @@ function ScoreBox({
   setOpen: (open: boolean) => void;
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
@@ -447,7 +456,7 @@ function ScoreBox({
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         style={({ pressed }) => [styles.scoreBox, { borderColor: tone }, pressed && styles.pressed]}
       >
         <Text style={styles.scoreValue} numberOfLines={1}>
@@ -468,7 +477,7 @@ function ScoreBox({
                   setOpen(false);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={s}
+                accessibilityLabel={tr(s)}
                 style={[styles.scoreOpt, active && styles.scoreOptActive]}
               >
                 <Text

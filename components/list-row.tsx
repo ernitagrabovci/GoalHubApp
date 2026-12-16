@@ -1,11 +1,17 @@
-import { useMemo, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  useMemo,
+  type ReactNode,
+} from 'react';
+import { StyleSheet,
+  View,
+} from 'react-native';
 
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { Fonts, Radius, Spacing, type ThemeColors } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/lib/theme';
 import { useLanguage } from '@/lib/i18n';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 type ListRowProps = {
   title: string;
@@ -28,6 +34,7 @@ export function ListRow({
   dimmed,
   palette,
 }: ListRowProps) {
+  const { tr } = useLanguage();
   const { colors: themed } = useTheme();
   const colors = palette ?? themed;
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -35,7 +42,7 @@ export function ListRow({
     <AnimatedPressable
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={title}
+      accessibilityLabel={tr(title)}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
       {leading}

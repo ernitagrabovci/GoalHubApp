@@ -12,6 +12,7 @@ import type { ApiTrainingMaterial } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Planet e sesioneve — opened from "Planet e sesioneve" on the trainer's
@@ -72,6 +73,7 @@ const COLS: { key: ColKey; label: string; width: number }[] = [
 const ACTION_W = 56;
 
 export default function SessionPlansScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -116,7 +118,7 @@ export default function SessionPlansScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -143,7 +145,7 @@ export default function SessionPlansScreen() {
             <Pressable
               onPress={() => router.push('/ngarko-video-trajner' as never)}
               accessibilityRole="button"
-              accessibilityLabel="Shto material"
+              accessibilityLabel={tr('Shto material')}
               hitSlop={{ top: 5, bottom: 5 }}
               style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
             >
@@ -216,7 +218,7 @@ export default function SessionPlansScreen() {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Shiko ${p.title}`}
+                          accessibilityLabel={tr(`Shiko ${p.title}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.actView, pressed && styles.pressed]}
                         >
@@ -236,7 +238,7 @@ export default function SessionPlansScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -252,7 +254,7 @@ export default function SessionPlansScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -266,7 +268,7 @@ export default function SessionPlansScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

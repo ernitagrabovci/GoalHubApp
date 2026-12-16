@@ -25,6 +25,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Lista e lojtarëve — the trainer's squad, opened from the "Lojtarët" card on
@@ -162,6 +163,7 @@ function SummarySquare({ square }: { square: Square }) {
 }
 
 export default function PlayerListScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -301,7 +303,7 @@ export default function PlayerListScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -422,7 +424,7 @@ export default function PlayerListScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -489,7 +491,7 @@ export default function PlayerListScreen() {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Shiko ${p.name}`}
+                          accessibilityLabel={tr(`Shiko ${p.name}`)}
                           hitSlop={10}
                           style={({ pressed }) => [styles.actView, pressed && styles.pressed]}
                         >
@@ -507,7 +509,7 @@ export default function PlayerListScreen() {
             <Pressable
               onPress={() => router.push('/vleresimet-lojtareve')}
               accessibilityRole="button"
-              accessibilityLabel="Vlerësimet e lojtarëve"
+              accessibilityLabel={tr('Vlerësimet e lojtarëve')}
               style={({ pressed }) => [styles.ratings, pressed && styles.pressed]}
             >
               <Image source={IMG.ndeshjet} style={styles.rateImgLeft} resizeMode="contain" />

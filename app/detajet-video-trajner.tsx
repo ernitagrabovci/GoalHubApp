@@ -8,6 +8,7 @@ import { Fonts } from '@/constants/theme';
 import { formatNumericDate } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One clip, opened from the play mark on a Video Strategjia card. The
@@ -58,6 +59,7 @@ const LEVEL_TONES: Record<string, { rim: string; wash: string }> = {
 const FALLBACK_TONE = { rim: '#2F80ED', wash: 'rgba(47,128,237,0.20)' };
 
 export default function VideoDetailScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -107,7 +109,7 @@ export default function VideoDetailScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

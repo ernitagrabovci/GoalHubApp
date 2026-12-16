@@ -15,6 +15,7 @@ import { toInjuryRow, type InjuryRow } from '@/lib/medical';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Mjeku — the trainer's own view of the medical card, opened from the
@@ -97,6 +98,7 @@ const COLS: { key: keyof InjuryRow; label: string; width: number }[] = [
 const ACTION_W = 58;
 
 export default function DoctorScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -193,7 +195,7 @@ export default function DoctorScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -228,7 +230,7 @@ export default function DoctorScreen() {
                 setAdding(true);
               }}
               accessibilityRole="button"
-              accessibilityLabel="Regjistro lëndim"
+              accessibilityLabel={tr('Regjistro lëndim')}
               hitSlop={{ top: 5, bottom: 5 }}
               style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
             >
@@ -318,7 +320,7 @@ export default function DoctorScreen() {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Shiko lëndimin e ${inj.name}`}
+                          accessibilityLabel={tr(`Shiko lëndimin e ${inj.name}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
                         >

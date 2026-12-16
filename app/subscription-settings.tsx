@@ -3,7 +3,6 @@ import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -21,6 +20,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Abonimi — the sixth settings sub-page.
@@ -115,6 +116,7 @@ function PairInline({
 /* ------------------------------------------------------------------ */
 
 export default function SubscriptionSettingsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -151,7 +153,7 @@ export default function SubscriptionSettingsScreen() {
   /* Cancelling asks first, then the plan is re-read so the card reflects it. */
   const confirmCancel = () => {
     if (!token || cancelling) return;
-    Alert.alert(
+    appAlert(
       'Anulo abonimin',
       'A jeni i sigurt? Aksesi zgjat deri në fund të periudhës së paguar.',
       [
@@ -169,7 +171,7 @@ export default function SubscriptionSettingsScreen() {
                   router.replace('/login');
                   return;
                 }
-                Alert.alert(
+                appAlert(
                   'Veprimi dështoi',
                   e instanceof ApiError && e.status !== 0 && e.message
                     ? e.message
@@ -203,7 +205,7 @@ export default function SubscriptionSettingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

@@ -1,6 +1,12 @@
-import { useRouter, type Href } from 'expo-router';
+import {
+  useRouter,
+  type Href,
+} from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { Screen, DetailHead } from '@/components/screen';
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
@@ -8,6 +14,7 @@ import { SurfaceCard } from '@/components/ui/surface-card';
 import { Fonts, Radius, Spacing, type ThemeColors } from '@/constants/theme';
 import { useLanguage } from '@/lib/i18n';
 import { useTheme, useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 type AdminItem = {
   key: string;

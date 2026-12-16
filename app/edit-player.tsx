@@ -11,6 +11,7 @@ import { getPlayer } from '@/lib/api/players';
 import type { ApiPlayer } from '@/lib/api/types';
 import { useAppColors } from '@/lib/app-theme';
 import { useSession } from '@/lib/session';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Edito lojtarin — same form as registration, titled with the player's name.
@@ -35,6 +36,7 @@ const C_LIGHT = {
 };
 
 export default function EditPlayerScreen() {
+  const { tr } = useLanguage();
   const router = useRouter();
   const { token, signOut } = useSession();
   const C = useAppColors(C_LIGHT);
@@ -96,7 +98,7 @@ export default function EditPlayerScreen() {
               setAttempt((n) => n + 1);
             }}
             accessibilityRole="button"
-            accessibilityLabel="Provo përsëri"
+            accessibilityLabel={tr('Provo përsëri')}
             style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
           >
             <Text style={[styles.retryText, { color: C.greenText }]}>Provo përsëri</Text>

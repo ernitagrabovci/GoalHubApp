@@ -1,6 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { BlurView } from 'expo-blur';
 import {
   ActivityIndicator,
@@ -8,7 +13,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,6 +28,8 @@ import { MONTHS_SHORT } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Sezoni — page opened from the club profile's "Sezoni" card. Same visual
@@ -132,6 +138,7 @@ function seasonErrorText(err: unknown): string {
 }
 
 export default function SezoniScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -303,7 +310,7 @@ export default function SezoniScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -511,7 +518,7 @@ export default function SezoniScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -537,7 +544,7 @@ export default function SezoniScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setCreateOpen(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <CreateSeasonModal
             comps={competitions}

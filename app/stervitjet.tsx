@@ -1,9 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,6 +35,8 @@ import {
 } from '@/lib/trainings';
 import type { ApiTraining } from '@/lib/api/types';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Stërvitjet — the trainer's training list, opened from the "Stërvitjet" card
@@ -108,6 +113,7 @@ const ACTION_W = 168;
 const ACTION_W_SETTLED = 56;
 
 export default function TrainingListScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -194,7 +200,7 @@ export default function TrainingListScreen() {
       router.replace('/login');
       return;
     }
-    Alert.alert(
+    appAlert(
       'Veprimi dështoi',
       e instanceof ApiError && e.status !== 0 && e.message
         ? e.message
@@ -220,7 +226,7 @@ export default function TrainingListScreen() {
   const confirmDelete = (t: TrainingRow) => {
     if (t.id == null || !token) return;
     const id = t.id;
-    Alert.alert(
+    appAlert(
       'Fshi stërvitjen',
       `A jeni i sigurt që dëshironi ta fshini stërvitjen e ${t.date}?`,
       [
@@ -249,7 +255,7 @@ export default function TrainingListScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -282,7 +288,7 @@ export default function TrainingListScreen() {
               <Pressable
                 onPress={() => setAdding(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Shto stërvitje"
+                accessibilityLabel={tr('Shto stërvitje')}
                 hitSlop={{ top: 5, bottom: 5 }}
                 style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
               >
@@ -294,7 +300,7 @@ export default function TrainingListScreen() {
               <Pressable
                 onPress={() => router.push('/historiku-prezences-trajner')}
                 accessibilityRole="button"
-                accessibilityLabel="Hap historikun e prezencës"
+                accessibilityLabel={tr('Hap historikun e prezencës')}
                 hitSlop={{ top: 5, bottom: 5 }}
                 style={({ pressed }) => [styles.historyBtn, pressed && styles.pressed]}
               >
@@ -365,7 +371,7 @@ export default function TrainingListScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -454,7 +460,7 @@ export default function TrainingListScreen() {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel={`Shiko stërvitjen e ${t.date}`}
+                          accessibilityLabel={tr(`Shiko stërvitjen e ${t.date}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.actView, pressed && styles.pressed]}
                         >
@@ -478,7 +484,7 @@ export default function TrainingListScreen() {
                                 })
                               }
                               accessibilityRole="button"
-                              accessibilityLabel={`Regjistro prezencën e ${t.date}`}
+                              accessibilityLabel={tr(`Regjistro prezencën e ${t.date}`)}
                               hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                               style={({ pressed }) => [
                                 styles.actFill,
@@ -491,7 +497,7 @@ export default function TrainingListScreen() {
                             <Pressable
                               onPress={() => confirmDelete(t)}
                               accessibilityRole="button"
-                              accessibilityLabel={`Fshi stërvitjen e ${t.date}`}
+                              accessibilityLabel={tr(`Fshi stërvitjen e ${t.date}`)}
                               hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                               style={({ pressed }) => [
                                 styles.actFill,

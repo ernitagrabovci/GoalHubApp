@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BoardSelect } from '@/components/tactical-board/BoardSelect';
 import { Tactical } from '@/constants/tactical-theme';
@@ -13,6 +13,9 @@ import {
   type ObjKind,
   type Team,
 } from '@/lib/tactical/types';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 const KIND_LABEL: Record<ObjKind, string> = {
   player: 'Lojtar',
@@ -70,6 +73,7 @@ export function DetailsPanel({
   onToggle,
   collapsible,
 }: Props) {
+  const { tr } = useLanguage();
   const expanded = collapsible ? open : true;
 
   return (
@@ -79,7 +83,7 @@ export function DetailsPanel({
         disabled={!collapsible}
         style={styles.header}
         accessibilityRole={collapsible ? 'button' : undefined}
-        accessibilityLabel="Detajet e ushtrimit"
+        accessibilityLabel={tr('Detajet e ushtrimit')}
       >
         <Text style={styles.headerTitle}>Detajet e ushtrimit</Text>
         {collapsible ? (
@@ -245,7 +249,7 @@ export function DetailsPanel({
                     <Pressable
                       key={c}
                       onPress={() => onUpdateSelected({ color: c })}
-                      accessibilityLabel={`Ngjyra ${c}`}
+                      accessibilityLabel={tr(`Ngjyra ${c}`)}
                       style={[
                         styles.swatch,
                         { backgroundColor: c },

@@ -13,6 +13,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { attendanceLabel, durationLabel, trainingDate, trainingTime, typeName } from '@/lib/trainings';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Stërvitjet — opened from "Stërvitjet" on the player's dashboard. The squad's
@@ -80,6 +81,7 @@ function pageWindow(current: number, last: number, span = 4): number[] {
 }
 
 export default function PlayerTrainingsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -147,7 +149,7 @@ export default function PlayerTrainingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -230,7 +232,7 @@ export default function PlayerTrainingsScreen() {
                             });
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={`Shiko ${s.type}`}
+                          accessibilityLabel={tr(`Shiko ${s.type}`)}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.actView, pressed && styles.pressed]}
                         >
@@ -258,7 +260,7 @@ export default function PlayerTrainingsScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -274,7 +276,7 @@ export default function PlayerTrainingsScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -288,7 +290,7 @@ export default function PlayerTrainingsScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

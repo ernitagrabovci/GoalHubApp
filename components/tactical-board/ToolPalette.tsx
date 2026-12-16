@@ -1,8 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Tactical } from '@/constants/tactical-theme';
 import type { Tool } from '@/lib/tactical/types';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 type Item = {
   tool: Tool;
@@ -35,6 +37,7 @@ type Props = {
 };
 
 export function ToolPalette({ tool, onSelect, horizontal }: Props) {
+  const { tr } = useLanguage();
   const body = (
     <>
       {ITEMS.map((item) => {
@@ -46,7 +49,7 @@ export function ToolPalette({ tool, onSelect, horizontal }: Props) {
             onPress={() => onSelect(item.tool)}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={item.label}
+            accessibilityLabel={tr(item.label)}
             style={({ pressed }) => [
               styles.item,
               horizontal ? styles.itemH : styles.itemV,

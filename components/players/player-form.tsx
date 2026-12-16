@@ -1,12 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -27,6 +31,8 @@ import { listTeams } from '@/lib/api/teams';
 import type { ApiPlayer, ApiPosition, ApiTeam } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Shared player form — used by "Regjistro lojtar të ri" and by the edit page
@@ -75,6 +81,7 @@ export function PlayerForm({
   player?: ApiPlayer;
   mode?: 'create' | 'edit';
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -280,7 +287,7 @@ export function PlayerForm({
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -320,7 +327,7 @@ export function PlayerForm({
                     <Text style={styles.label}>Emri i plotë:</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel="Emri i plotë"
+                      accessibilityLabel={tr('Emri i plotë')}
                       placeholderTextColor={C.grayText}
                       value={name}
                       onChangeText={setName}
@@ -331,7 +338,7 @@ export function PlayerForm({
                     <Text style={styles.label}>Email:</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel="Email"
+                      accessibilityLabel={tr('Email')}
                       keyboardType="email-address"
                       placeholderTextColor={C.grayText}
                       value={email}
@@ -351,7 +358,7 @@ export function PlayerForm({
                     <Text style={styles.label}>Nacionaliteti:</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel="Nacionaliteti"
+                      accessibilityLabel={tr('Nacionaliteti')}
                       placeholderTextColor={C.grayText}
                       value={nationality}
                       onChangeText={setNationality}
@@ -365,7 +372,7 @@ export function PlayerForm({
                       <Text style={styles.label}>Fjalëkalimi:</Text>
                       <TextInput
                         style={styles.input}
-                        accessibilityLabel="Fjalëkalimi"
+                        accessibilityLabel={tr('Fjalëkalimi')}
                         secureTextEntry
                         placeholderTextColor={C.grayText}
                         value={password}
@@ -378,7 +385,7 @@ export function PlayerForm({
                       <Text style={styles.label}>Konfirmo:</Text>
                       <TextInput
                         style={styles.input}
-                        accessibilityLabel="Konfirmo fjalëkalimin"
+                        accessibilityLabel={tr('Konfirmo fjalëkalimin')}
                         secureTextEntry
                         placeholderTextColor={C.grayText}
                         value={passwordConfirmation}
@@ -407,7 +414,7 @@ export function PlayerForm({
                     </Text>
                     <TextInput
                       style={[styles.input, styles.nrInput]}
-                      accessibilityLabel="Numri i fanellës"
+                      accessibilityLabel={tr('Numri i fanellës')}
                       keyboardType="number-pad"
                       placeholderTextColor={C.grayText}
                       value={jerseyNumber}
@@ -422,14 +429,14 @@ export function PlayerForm({
                       placeholder={PLACEHOLDER}
                       options={positions.map((p) => ({ label: p.name, value: p.name }))}
                       onSelect={setPositionName}
-                      accessibilityLabel="Zgjidh pozicionin"
+                      accessibilityLabel={tr('Zgjidh pozicionin')}
                     />
                   </View>
 
                   <Pressable
                     onPress={() => setNewPosOpen((v) => !v)}
                     accessibilityRole="button"
-                    accessibilityLabel="Shto pozicion të re"
+                    accessibilityLabel={tr('Shto pozicion të re')}
                     style={({ pressed }) => [styles.newPosBtn, pressed && styles.pressed]}
                   >
                     <MaterialCommunityIcons name="plus" size={I(13)} color={C.textText} />
@@ -441,7 +448,7 @@ export function PlayerForm({
                   <View style={styles.newPosRow}>
                     <TextInput
                       style={[styles.input, styles.newPosInput]}
-                      accessibilityLabel="Emri i pozicionit të re"
+                      accessibilityLabel={tr('Emri i pozicionit të re')}
                       value={newPosName}
                       onChangeText={setNewPosName}
                       placeholder="Emri i pozicionit të re"
@@ -452,7 +459,7 @@ export function PlayerForm({
                       onPress={submitNewPosition}
                       disabled={savingPos}
                       accessibilityRole="button"
-                      accessibilityLabel="Ruaj pozicionin e re"
+                      accessibilityLabel={tr('Ruaj pozicionin e re')}
                       style={({ pressed }) => [
                         styles.newPosBtn,
                         savingPos && styles.btnConfirmOff,
@@ -474,7 +481,7 @@ export function PlayerForm({
                       placeholder={PLACEHOLDER}
                       options={teams.map((t) => ({ label: t.name, value: t.id }))}
                       onSelect={setTeamId}
-                      accessibilityLabel="Zgjidh ekipin"
+                      accessibilityLabel={tr('Zgjidh ekipin')}
                     />
                   </View>
                 </View>
@@ -497,7 +504,7 @@ export function PlayerForm({
                     <Text style={styles.label}>Licensa FFK:</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel="Licensa FFK"
+                      accessibilityLabel={tr('Licensa FFK')}
                       placeholderTextColor={C.grayText}
                       value={ffkLicense}
                       onChangeText={setFfkLicense}
@@ -511,7 +518,7 @@ export function PlayerForm({
                     onPress={() => setPlan('nxenes')}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: plan === 'nxenes' }}
-                    accessibilityLabel="Nxënës/Anëtar"
+                    accessibilityLabel={tr('Nxënës/Anëtar')}
                     style={({ pressed }) => [styles.optCard, pressed && styles.pressed]}
                   >
                     <View style={[styles.circle, plan === 'nxenes' && styles.circleOn]} />
@@ -525,7 +532,7 @@ export function PlayerForm({
                     onPress={() => setPlan('kontraktual')}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: plan === 'kontraktual' }}
-                    accessibilityLabel="Kontraktual"
+                    accessibilityLabel={tr('Kontraktual')}
                     style={({ pressed }) => [styles.optCard, pressed && styles.pressed]}
                   >
                     <View style={[styles.circle, plan === 'kontraktual' && styles.circleOn]} />
@@ -542,7 +549,7 @@ export function PlayerForm({
                     <Text style={styles.label}>{amountLabel}</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel={amountLabel}
+                      accessibilityLabel={tr(amountLabel)}
                       keyboardType="number-pad"
                       placeholderTextColor={C.grayText}
                       value={monthlyAmount}
@@ -553,7 +560,7 @@ export function PlayerForm({
                     <Text style={styles.label}>Afati i pagesës (ditë)</Text>
                     <TextInput
                       style={styles.input}
-                      accessibilityLabel="Afati i pagesës në ditë"
+                      accessibilityLabel={tr('Afati i pagesës në ditë')}
                       keyboardType="number-pad"
                       placeholderTextColor={C.grayText}
                       value={paymentDeadlineDays}
@@ -570,7 +577,7 @@ export function PlayerForm({
                     onPress={() => setCycle('fillimit')}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: cycle === 'fillimit' }}
-                    accessibilityLabel="Data e fillimit"
+                    accessibilityLabel={tr('Data e fillimit')}
                     style={({ pressed }) => [styles.cycleCard, pressed && styles.pressed]}
                   >
                     <View style={[styles.circle, cycle === 'fillimit' && styles.circleOn]} />
@@ -584,7 +591,7 @@ export function PlayerForm({
                     onPress={() => setCycle('muajit')}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: cycle === 'muajit' }}
-                    accessibilityLabel="Fillimi i muajit"
+                    accessibilityLabel={tr('Fillimi i muajit')}
                     style={({ pressed }) => [styles.cycleCard, pressed && styles.pressed]}
                   >
                     <View style={[styles.circle, cycle === 'muajit' && styles.circleOn]} />
@@ -651,6 +658,7 @@ function Select<T extends string | number>({
   onSelect: (value: T) => void;
   accessibilityLabel: string;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const { width: windowWidth } = useWindowDimensions();
@@ -677,7 +685,7 @@ function Select<T extends string | number>({
       <Pressable
         onPress={toggle}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={tr(accessibilityLabel)}
         accessibilityState={{ expanded: open }}
         style={({ pressed }) => [styles.sel, pressed && styles.pressed]}
       >
@@ -698,7 +706,7 @@ function Select<T extends string | number>({
             style={StyleSheet.absoluteFill}
             onPress={() => setOpen(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle listën"
+            accessibilityLabel={tr('Mbylle listën')}
           />
           <View
             style={[
@@ -717,7 +725,7 @@ function Select<T extends string | number>({
                       setOpen(false);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel={o.label}
+                    accessibilityLabel={tr(o.label)}
                     accessibilityState={{ selected: active }}
                     style={[styles.selOpt, active && styles.selOptActive]}
                   >
@@ -776,13 +784,14 @@ function toNumber(value: string, fallback: number): number {
 
 /** DD / MM / YYYY entry group used for both contract dates. */
 function DateGroup({ value, onChange }: { value: DateParts; onChange: (next: DateParts) => void }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
     <View style={styles.dateGroup}>
       <TextInput
         style={[styles.input, styles.dateSq]}
-        accessibilityLabel="Dita"
+        accessibilityLabel={tr('Dita')}
         placeholder="DD"
         placeholderTextColor={C.hintText}
         keyboardType="number-pad"
@@ -793,7 +802,7 @@ function DateGroup({ value, onChange }: { value: DateParts; onChange: (next: Dat
       <Text style={styles.dateSlash}>/</Text>
       <TextInput
         style={[styles.input, styles.dateSq]}
-        accessibilityLabel="Muaji"
+        accessibilityLabel={tr('Muaji')}
         placeholder="MM"
         placeholderTextColor={C.hintText}
         keyboardType="number-pad"
@@ -803,7 +812,7 @@ function DateGroup({ value, onChange }: { value: DateParts; onChange: (next: Dat
       />
       <TextInput
         style={[styles.input, styles.dateYear]}
-        accessibilityLabel="Viti"
+        accessibilityLabel={tr('Viti')}
         placeholder="YYYY"
         placeholderTextColor={C.hintText}
         keyboardType="number-pad"

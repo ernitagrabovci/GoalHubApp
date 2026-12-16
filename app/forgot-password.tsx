@@ -8,7 +8,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +19,7 @@ import { ApiError } from '@/lib/api/errors';
 import { useLanguage } from '@/lib/i18n';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
 
 /**
  * Forgot password — asks the API to mail a reset link. The backend always
@@ -52,7 +52,7 @@ export default function ForgotPasswordScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -104,7 +104,7 @@ export default function ForgotPasswordScreen() {
             hitSlop={10}
             onPress={() => router.back()}
             accessibilityRole="button"
-            accessibilityLabel="Kthehu"
+            accessibilityLabel={tr('Kthehu')}
           >
             <MaterialCommunityIcons name="chevron-left" size={I(26)} color={C.textText} />
             <Text style={styles.backText}>Kthehu</Text>
@@ -155,7 +155,7 @@ export default function ForgotPasswordScreen() {
                   autoCorrect={false}
                   editable={!busy}
                   onSubmitEditing={submit}
-                  accessibilityLabel="Email"
+                  accessibilityLabel={tr('Email')}
                 />
 
                 {error ? (

@@ -1,12 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -19,6 +22,8 @@ import { ApiError } from '@/lib/api/errors';
 import { createMatch, updateMatch } from '@/lib/api/matches';
 import type { ApiMatch, ApiTeam } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The "Shto ndeshje" and "Edito ndeshje" popups, shared between the ndeshjet
@@ -453,6 +458,7 @@ export function EditMatchModal({
 
 /** The dimmed, blurred backdrop the popups ride on. */
 function Overlay({ children, onDismiss }: { children: React.ReactNode; onDismiss: () => void }) {
+  const { tr } = useLanguage();
   const MO = useAppColors(MO_LIGHT);
   const styles = usePaletteStyles(createStyles, MO);
   return (
@@ -462,7 +468,7 @@ function Overlay({ children, onDismiss }: { children: React.ReactNode; onDismiss
         style={[styles.ovFill, styles.ovDim]}
         onPress={onDismiss}
         accessibilityRole="button"
-        accessibilityLabel="Mbylle dritaren"
+        accessibilityLabel={tr('Mbylle dritaren')}
       />
       {children}
     </View>

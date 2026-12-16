@@ -27,6 +27,7 @@ import type { ApiMatch, ApiTraining } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { durationLabel, trainingDate, trainingTime, typeName } from '@/lib/trainings';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * GoalHub Player Home Dashboard
@@ -67,6 +68,7 @@ const IMG = {
    ========================================================= */
 
 export function PlayerHome() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(DashboardC);
   const styles = usePaletteStyles(createStyles, C);
@@ -184,7 +186,7 @@ export function PlayerHome() {
                 <Pressable
                   onPress={retry}
                   accessibilityRole="button"
-                  accessibilityLabel="Provo përsëri"
+                  accessibilityLabel={tr('Provo përsëri')}
                   style={({ pressed }) => [styles.loadRetry, pressed && styles.pressed]}
                 >
                   <Text style={styles.loadRetryText}>Provo përsëri</Text>

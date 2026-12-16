@@ -4,7 +4,6 @@ import {
   Modal,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 
@@ -14,6 +13,8 @@ import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-them
 import { deleteAccount } from '@/lib/api/account';
 import { ApiError } from '@/lib/api/errors';
 import { scaled } from '@/lib/responsive';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The "Fshij të gjitha të dhënat" confirmation, shared by the account and
@@ -38,6 +39,7 @@ export function DeleteAccountModal({
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [password, setPassword] = useState('');
@@ -79,7 +81,7 @@ export function DeleteAccountModal({
           onPress={() => !saving && onClose()}
           disabled={saving}
           accessibilityRole="button"
-          accessibilityLabel="Mbylle dritaren"
+          accessibilityLabel={tr('Mbylle dritaren')}
         />
 
         <View style={styles.card}>
@@ -102,7 +104,7 @@ export function DeleteAccountModal({
               autoCorrect={false}
               placeholder="••••••••"
               placeholderTextColor={C.grayText}
-              accessibilityLabel="Fjalëkalimi"
+              accessibilityLabel={tr('Fjalëkalimi')}
               style={styles.input}
             />
 
@@ -118,7 +120,7 @@ export function DeleteAccountModal({
               onPress={onClose}
               disabled={saving}
               accessibilityRole="button"
-              accessibilityLabel="Anulo"
+              accessibilityLabel={tr('Anulo')}
               accessibilityState={{ disabled: saving }}
               style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
             >
@@ -128,7 +130,7 @@ export function DeleteAccountModal({
               onPress={confirm}
               disabled={saving}
               accessibilityRole="button"
-              accessibilityLabel="Fshij përgjithmonë"
+              accessibilityLabel={tr('Fshij përgjithmonë')}
               accessibilityState={{ disabled: saving, busy: saving }}
               style={({ pressed }) => [
                 styles.danger,

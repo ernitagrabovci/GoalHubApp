@@ -1,7 +1,18 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useState,
+} from 'react';
+import { ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -24,6 +35,8 @@ import {
   typeName,
 } from '@/lib/trainings';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Regjistro prezencën — the trainer marks who turned up, opened from the
@@ -83,6 +96,7 @@ const W = {
 };
 
 export default function RegisterAttendanceScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -190,7 +204,7 @@ export default function RegisterAttendanceScreen() {
       router.replace('/login');
       return;
     }
-    Alert.alert(
+    appAlert(
       'Veprimi dështoi',
       err instanceof ApiError && err.status !== 0 && err.message
         ? err.message
@@ -215,7 +229,7 @@ export default function RegisterAttendanceScreen() {
   /* Deleting the session takes its attendance sheet with it. */
   const confirmDelete = () => {
     if (!token || !validId) return;
-    Alert.alert('Fshi stërvitjen', `A jeni i sigurt që dëshironi ta fshini stërvitjen e ${date}?`, [
+    appAlert('Fshi stërvitjen', `A jeni i sigurt që dëshironi ta fshini stërvitjen e ${date}?`, [
       { text: 'Anulo', style: 'cancel' },
       {
         text: 'Fshi',
@@ -290,7 +304,7 @@ export default function RegisterAttendanceScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -323,7 +337,7 @@ export default function RegisterAttendanceScreen() {
               <Pressable
                 onPress={() => setEditing(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Edito stërvitjen"
+                accessibilityLabel={tr('Edito stërvitjen')}
                 style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="pencil" size={I(14)} color={C.textText} />
@@ -335,7 +349,7 @@ export default function RegisterAttendanceScreen() {
               <Pressable
                 onPress={confirmDelete}
                 accessibilityRole="button"
-                accessibilityLabel="Fshi stërvitjen"
+                accessibilityLabel={tr('Fshi stërvitjen')}
                 style={({ pressed }) => [styles.delBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="trash-can-outline" size={I(14)} color={C.textText} />
@@ -426,7 +440,7 @@ export default function RegisterAttendanceScreen() {
                       <Pressable
                         onPress={() => setAll('prezent')}
                         accessibilityRole="button"
-                        accessibilityLabel="Shëno të gjithë prezent"
+                        accessibilityLabel={tr('Shëno të gjithë prezent')}
                         hitSlop={{ top: 6, bottom: 6 }}
                         style={({ pressed }) => [
                           styles.allBtn,
@@ -445,7 +459,7 @@ export default function RegisterAttendanceScreen() {
                       <Pressable
                         onPress={() => setAll('mungon')}
                         accessibilityRole="button"
-                        accessibilityLabel="Shëno të gjithë mungesë"
+                        accessibilityLabel={tr('Shëno të gjithë mungesë')}
                         hitSlop={{ top: 6, bottom: 6 }}
                         style={({ pressed }) => [
                           styles.allBtn,
@@ -475,7 +489,7 @@ export default function RegisterAttendanceScreen() {
                         <Pressable
                           onPress={retry}
                           accessibilityRole="button"
-                          accessibilityLabel="Provo përsëri"
+                          accessibilityLabel={tr('Provo përsëri')}
                           style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                         >
                           <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -515,7 +529,7 @@ export default function RegisterAttendanceScreen() {
                         <Pressable
                           onPress={() => toggle(i, 'prezent')}
                           accessibilityRole="button"
-                          accessibilityLabel={`${p.name} prezent`}
+                          accessibilityLabel={tr(`${p.name} prezent`)}
                           hitSlop={{ top: 6, bottom: 6 }}
                           style={({ pressed }) => [
                             styles.markBtn,
@@ -539,7 +553,7 @@ export default function RegisterAttendanceScreen() {
                         <Pressable
                           onPress={() => toggle(i, 'mungon')}
                           accessibilityRole="button"
-                          accessibilityLabel={`${p.name} mungesë`}
+                          accessibilityLabel={tr(`${p.name} mungesë`)}
                           hitSlop={{ top: 6, bottom: 6 }}
                           style={({ pressed }) => [
                             styles.markBtn,
@@ -571,7 +585,7 @@ export default function RegisterAttendanceScreen() {
                 onPress={save}
                 disabled={saving || !validId}
                 accessibilityRole="button"
-                accessibilityLabel="Ruaj prezencën"
+                accessibilityLabel={tr('Ruaj prezencën')}
                 style={({ pressed }) => [
                   styles.saveBtn,
                   (saving || !validId) && styles.saveBtnOff,

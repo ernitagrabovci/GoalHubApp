@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -14,6 +13,8 @@ import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Training form popup — the one sheet behind "Shto stërvitje" on the trainings
@@ -132,6 +133,7 @@ export function TrainingFormModal({
   onClose: () => void;
   onConfirm: (draft: TrainingDraft) => void;
 }) {
+  const { tr } = useLanguage();
   const MO = useAppColors(MO_LIGHT);
   const styles = usePaletteStyles(createStyles, MO);
   const { width, height } = useWindowDimensions();
@@ -190,7 +192,7 @@ export function TrainingFormModal({
         style={[styles.ovFill, styles.ovDim]}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Mbylle dritaren"
+        accessibilityLabel={tr('Mbylle dritaren')}
       />
 
       <View style={[styles.card, { width: cardW }]}>
@@ -304,7 +306,7 @@ export function TrainingFormModal({
                       disabled={busy}
                       onPress={() => setField(f)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${f} — ${busy ? 'e zënë' : 'e lirë'}`}
+                      accessibilityLabel={tr(`${f} — ${busy ? 'e zënë' : 'e lirë'}`)}
                       style={({ pressed }) => [
                         styles.fieldRow,
                         active && styles.fieldRowActive,
@@ -365,7 +367,7 @@ export function TrainingFormModal({
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Anulo"
+              accessibilityLabel={tr('Anulo')}
               style={({ pressed }) => [styles.btn, styles.btnCancel, pressed && styles.pressed]}
             >
               <Text style={styles.btnText}>Anulo</Text>
@@ -373,7 +375,7 @@ export function TrainingFormModal({
             <Pressable
               onPress={submit}
               accessibilityRole="button"
-              accessibilityLabel={confirmLabel}
+              accessibilityLabel={tr(confirmLabel)}
               style={({ pressed }) => [styles.btn, styles.btnConfirm, pressed && styles.pressed]}
             >
               <Text style={styles.btnText}>{confirmLabel}</Text>
@@ -395,6 +397,7 @@ function Select({
   options: string[];
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const MO = useAppColors(MO_LIGHT);
   const styles = usePaletteStyles(createStyles, MO);
   const [open, setOpen] = useState(false);
@@ -404,7 +407,7 @@ function Select({
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
-        accessibilityLabel={`Zgjedh ${value}`}
+        accessibilityLabel={tr(`Zgjedh ${value}`)}
         style={({ pressed }) => [styles.sel, pressed && styles.pressed]}
       >
         <Text style={styles.selText} numberOfLines={1}>

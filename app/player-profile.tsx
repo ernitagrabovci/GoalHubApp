@@ -30,6 +30,7 @@ import { statusLabel } from '@/lib/player-status';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Single player page — opened from the "Progres i mirë / Progres i keq"
@@ -87,6 +88,7 @@ const STATUS_TONE = (C: AppColorsOf<typeof C_LIGHT>): Record<string, string> => 
 });
 
 export default function PlayerProfileScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -292,7 +294,7 @@ export default function PlayerProfileScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -307,7 +309,7 @@ export default function PlayerProfileScreen() {
                   onPress={() => setDeleteOpen(true)}
                   hitSlop={12}
                   accessibilityRole="button"
-                  accessibilityLabel="Fshi lojtarin"
+                  accessibilityLabel={tr('Fshi lojtarin')}
                   style={({ pressed }) => [styles.headerDelete, pressed && styles.pressed]}
                 >
                   <MaterialCommunityIcons name="trash-can-outline" size={I(21)} color={C.redText} />
@@ -328,7 +330,7 @@ export default function PlayerProfileScreen() {
               <Pressable
                 onPress={() => setPickerOpen((v) => !v)}
                 accessibilityRole="button"
-                accessibilityLabel="Zgjidh lojtarin"
+                accessibilityLabel={tr('Zgjidh lojtarin')}
                 style={({ pressed }) => [styles.playerBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.playerBtnText} numberOfLines={1}>
@@ -351,7 +353,7 @@ export default function PlayerProfileScreen() {
                         key={p.id}
                         onPress={() => pickPlayer(p)}
                         accessibilityRole="button"
-                        accessibilityLabel={p.name ?? 'Lojtari'}
+                        accessibilityLabel={tr(p.name ?? 'Lojtari')}
                         style={({ pressed }) => [
                           styles.playerMenuItem,
                           pressed && styles.pressed,
@@ -398,7 +400,7 @@ export default function PlayerProfileScreen() {
                       disabled={!player}
                       hitSlop={10}
                       accessibilityRole="button"
-                      accessibilityLabel="Ndrysho statusin shëndetësor"
+                      accessibilityLabel={tr('Ndrysho statusin shëndetësor')}
                       style={({ pressed }) => [
                         styles.activePill,
                         {

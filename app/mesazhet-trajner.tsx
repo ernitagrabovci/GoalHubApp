@@ -1,8 +1,20 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import {
+  useFocusEffect,
+  useRouter,
+} from 'expo-router';
+import {
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
+import { Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -13,6 +25,8 @@ import type { ApiConversation, ApiContact } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Mesazhet — the trainer's own copy of the admin messages page, opened from
@@ -70,6 +84,7 @@ const TICKS = (C: AppColorsOf<typeof C_LIGHT>) => ({
 });
 
 export default function MessagesScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -165,7 +180,7 @@ export default function MessagesScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -204,7 +219,7 @@ export default function MessagesScreen() {
               <Pressable
                 onPress={() => setComposing(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Bisedë e re"
+                accessibilityLabel={tr('Bisedë e re')}
                 hitSlop={3}
                 style={({ pressed }) => [styles.newBtn, pressed && styles.pressed]}
               >
@@ -247,7 +262,7 @@ export default function MessagesScreen() {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel={`Biseda me ${chat.name}`}
+                      accessibilityLabel={tr(`Biseda me ${chat.name}`)}
                       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                     >
                       <View style={styles.avatar}>
@@ -303,7 +318,7 @@ export default function MessagesScreen() {
                       <Pressable
                         onPress={() => startDm(person)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Nis bisedë me ${person.name}`}
+                        accessibilityLabel={tr(`Nis bisedë me ${person.name}`)}
                         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                       >
                         <View style={[styles.avatar, { backgroundColor: person.role_color }]}>
@@ -341,7 +356,7 @@ export default function MessagesScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setComposing(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <ComposeModal
             contacts={contacts}
@@ -388,6 +403,7 @@ function ComposeModal({
   onStartDm: (contact: ApiContact) => void;
   onExpired: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -504,7 +520,7 @@ function ComposeModal({
                   key={person.id}
                   onPress={() => onStartDm(person)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Bisedë me ${person.name}`}
+                  accessibilityLabel={tr(`Bisedë me ${person.name}`)}
                   style={({ pressed }) => [styles.personRow, pressed && styles.pressed]}
                 >
                   <View style={[styles.contactAvatar, { backgroundColor: person.role_color }]}>

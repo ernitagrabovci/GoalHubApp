@@ -1,11 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +26,8 @@ import { CATEGORIES, LEVELS, levelCode } from '@/lib/library';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Edito materialin — opened from "Edito" on a row of Libraria e trajnimeve.
@@ -59,6 +66,7 @@ const now = new Date();
 const TODAY = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
 
 export default function EditMaterialScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -170,7 +178,7 @@ export default function EditMaterialScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -209,7 +217,7 @@ export default function EditMaterialScreen() {
                   onChangeText={setTitle}
                   placeholder="Shkruaj titullin e materialit..."
                   placeholderTextColor={C.grayText}
-                  accessibilityLabel="Titulli"
+                  accessibilityLabel={tr('Titulli')}
                   style={styles.input}
                 />
 
@@ -252,7 +260,7 @@ export default function EditMaterialScreen() {
                   placeholderTextColor={C.grayText}
                   multiline
                   textAlignVertical="top"
-                  accessibilityLabel="Përshkrimi"
+                  accessibilityLabel={tr('Përshkrimi')}
                   style={[styles.input, styles.textarea]}
                 />
               </View>
@@ -304,7 +312,7 @@ export default function EditMaterialScreen() {
               <Pressable
                 onPress={() => router.back()}
                 accessibilityRole="button"
-                accessibilityLabel="Anulo"
+                accessibilityLabel={tr('Anulo')}
                 style={({ pressed }) => [styles.cancelBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.actionText} numberOfLines={1}>
@@ -315,7 +323,7 @@ export default function EditMaterialScreen() {
                 onPress={save}
                 disabled={saving}
                 accessibilityRole="button"
-                accessibilityLabel="Ruaj"
+                accessibilityLabel={tr('Ruaj')}
                 style={({ pressed }) => [
                   styles.saveBtn,
                   saving && styles.saveBtnOff,
@@ -351,6 +359,7 @@ function Select({
   setOpen: (open: boolean) => void;
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
@@ -358,7 +367,7 @@ function Select({
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        accessibilityLabel={value}
+        accessibilityLabel={tr(value)}
         style={({ pressed }) => [styles.select, pressed && styles.pressed]}
       >
         <Text style={styles.selectText} numberOfLines={1}>
@@ -379,7 +388,7 @@ function Select({
                   setOpen(false);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={o}
+                accessibilityLabel={tr(o)}
                 style={[styles.opt, active && styles.optActive]}
               >
                 <Text

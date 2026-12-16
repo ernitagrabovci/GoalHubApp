@@ -1,8 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { Tactical } from '@/constants/tactical-theme';
 import type { Phase } from '@/lib/tactical/types';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 type Props = {
   phases: Phase[];
@@ -13,6 +15,7 @@ type Props = {
 };
 
 export function PhaseStrip({ phases, current, onSelect, onAdd, onDelete }: Props) {
+  const { tr } = useLanguage();
   return (
     <ScrollView
       horizontal
@@ -30,7 +33,7 @@ export function PhaseStrip({ phases, current, onSelect, onAdd, onDelete }: Props
             delayLongPress={350}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={`${phase.label}, ${Math.round(phase.duration / 1000)} sekonda`}
+            accessibilityLabel={tr(`${phase.label}, ${Math.round(phase.duration / 1000)} sekonda`)}
             style={({ pressed }) => [
               styles.card,
               active && styles.cardActive,
@@ -50,7 +53,7 @@ export function PhaseStrip({ phases, current, onSelect, onAdd, onDelete }: Props
       <Pressable
         onPress={onAdd}
         accessibilityRole="button"
-        accessibilityLabel="Shto fazë"
+        accessibilityLabel={tr('Shto fazë')}
         style={({ pressed }) => [styles.add, pressed && styles.pressed]}
       >
         <MaterialCommunityIcons name="plus" size={22} color={Tactical.text} />

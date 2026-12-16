@@ -1,5 +1,8 @@
 import { useRouter } from 'expo-router';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdminHome } from '@/components/dashboard/admin-home';
@@ -13,6 +16,7 @@ import { Fonts, Spacing, type ThemeColors } from '@/constants/theme';
 import { useLanguage } from '@/lib/i18n';
 import { useSession } from '@/lib/session';
 import { useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 export default function HomeScreen() {
   const router = useRouter();

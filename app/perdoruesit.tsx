@@ -2,8 +2,20 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -26,6 +38,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Lista e përdoruesve — opened from "Përdoruesit" in the admin pill bar.
@@ -858,6 +872,7 @@ function ConfirmUserModal({
 }
 
 export default function UsersListScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const MO = useAppColors(MO_LIGHT);
   const styles = useMemo(() => createStyles(C, MO), [C, MO]);
@@ -1070,7 +1085,7 @@ export default function UsersListScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -1108,7 +1123,7 @@ export default function UsersListScreen() {
             <Pressable
               onPress={() => setCreating(true)}
               accessibilityRole="button"
-              accessibilityLabel="Krijo llogari"
+              accessibilityLabel={tr('Krijo llogari')}
               style={({ pressed }) => [styles.newUser, pressed && styles.pressed]}
             >
               <View style={styles.newUserPlus}>
@@ -1164,12 +1179,12 @@ export default function UsersListScreen() {
                 returnKeyType="search"
                 placeholder="Kërko me emër lojtarin..."
                 placeholderTextColor={C.grayText}
-                accessibilityLabel="Kërko përdorues"
+                accessibilityLabel={tr('Kërko përdorues')}
               />
               <Pressable
                 onPress={submitSearch}
                 accessibilityRole="button"
-                accessibilityLabel="Kërko"
+                accessibilityLabel={tr('Kërko')}
                 style={({ pressed }) => [styles.searchBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.searchBtnText}>Kërko</Text>
@@ -1221,7 +1236,7 @@ export default function UsersListScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -1273,7 +1288,7 @@ export default function UsersListScreen() {
                           <Pressable
                             onPress={() => setEditing(u)}
                             accessibilityRole="button"
-                            accessibilityLabel={`Edito ${row.name}`}
+                            accessibilityLabel={tr(`Edito ${row.name}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                             style={({ pressed }) => [styles.actEdit, pressed && styles.pressed]}
                           >
@@ -1282,7 +1297,7 @@ export default function UsersListScreen() {
                           <Pressable
                             onPress={() => setConfirm({ member: u, action: 'toggle' })}
                             accessibilityRole="button"
-                            accessibilityLabel={`${u.is_active ? 'Çaktivizo' : 'Aktivizo'} ${row.name}`}
+                            accessibilityLabel={tr(`${u.is_active ? 'Çaktivizo' : 'Aktivizo'} ${row.name}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                             style={({ pressed }) => [
                               u.is_active ? styles.actOff : styles.actOn,
@@ -1296,7 +1311,7 @@ export default function UsersListScreen() {
                           <Pressable
                             onPress={() => requestDelete(u)}
                             accessibilityRole="button"
-                            accessibilityLabel={`Fshi ${row.name}`}
+                            accessibilityLabel={tr(`Fshi ${row.name}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                             style={({ pressed }) => [styles.actOff, pressed && styles.pressed]}
                           >
@@ -1315,7 +1330,7 @@ export default function UsersListScreen() {
               <Pressable
                 onPress={() => setPage((p) => Math.max(1, p - 1))}
                 accessibilityRole="button"
-                accessibilityLabel="Faqja e mëparshme"
+                accessibilityLabel={tr('Faqja e mëparshme')}
                 hitSlop={11}
                 style={({ pressed }) => [styles.pagerArrow, pressed && styles.pressed]}
               >
@@ -1327,7 +1342,7 @@ export default function UsersListScreen() {
                   key={p}
                   onPress={() => setPage(p)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Faqja ${p}`}
+                  accessibilityLabel={tr(`Faqja ${p}`)}
                   style={({ pressed }) => [styles.pageSq, pressed && styles.pressed]}
                 >
                   <Text style={styles.pageSqText}>{p}</Text>
@@ -1337,7 +1352,7 @@ export default function UsersListScreen() {
               <Pressable
                 onPress={() => setPage((p) => Math.min(lastPage, p + 1))}
                 accessibilityRole="button"
-                accessibilityLabel="Faqja tjetër"
+                accessibilityLabel={tr('Faqja tjetër')}
                 hitSlop={11}
                 style={({ pressed }) => [styles.pagerArrow, pressed && styles.pressed]}
               >
@@ -1364,7 +1379,7 @@ export default function UsersListScreen() {
                   <Pressable
                     onPress={() => setOpenPicker((v) => (v === 'user' ? null : 'user'))}
                     accessibilityRole="button"
-                    accessibilityLabel="Zgjidh përdoruesin"
+                    accessibilityLabel={tr('Zgjidh përdoruesin')}
                     style={({ pressed }) => [styles.picker, pressed && styles.pressed]}
                   >
                     <Text style={styles.pickerText} numberOfLines={1}>
@@ -1376,7 +1391,7 @@ export default function UsersListScreen() {
                   <Pressable
                     onPress={() => setOpenPicker((v) => (v === 'role' ? null : 'role'))}
                     accessibilityRole="button"
-                    accessibilityLabel="Roli i ri"
+                    accessibilityLabel={tr('Roli i ri')}
                     style={({ pressed }) => [styles.picker, pressed && styles.pressed]}
                   >
                     <Text style={styles.pickerText} numberOfLines={1}>
@@ -1399,7 +1414,7 @@ export default function UsersListScreen() {
                             setOpenPicker(null);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={u.name}
+                          accessibilityLabel={tr(u.name)}
                           style={[styles.pmOpt, active && styles.pmOptActive]}
                         >
                           <Text
@@ -1426,7 +1441,7 @@ export default function UsersListScreen() {
                             setOpenPicker(null);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel={r}
+                          accessibilityLabel={tr(r)}
                           style={[styles.pmOpt, active && styles.pmOptActive]}
                         >
                           <Text
@@ -1460,7 +1475,7 @@ export default function UsersListScreen() {
                     onPress={saveRole}
                     disabled={roleBusy}
                     accessibilityRole="button"
-                    accessibilityLabel="Ruaj ndryshimin e rolit"
+                    accessibilityLabel={tr('Ruaj ndryshimin e rolit')}
                     style={({ pressed }) => [
                       styles.roleSave,
                       roleBusy && styles.pmBtnOff,
@@ -1477,7 +1492,7 @@ export default function UsersListScreen() {
             <Pressable
               onPress={() => router.push('/aktiviteti')}
               accessibilityRole="button"
-              accessibilityLabel="Aktiviteti"
+              accessibilityLabel={tr('Aktiviteti')}
               style={({ pressed }) => [styles.aktiviteti, pressed && styles.pressed]}
             >
               <Image source={IMG.training} style={styles.aktImgLeft} resizeMode="contain" />
@@ -1505,7 +1520,7 @@ export default function UsersListScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setCreating(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <CreateUserModal
             token={token}
@@ -1526,7 +1541,7 @@ export default function UsersListScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setEditing(null)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <EditUserModal
             member={editing}
@@ -1549,7 +1564,7 @@ export default function UsersListScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setConfirm(null)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <ConfirmUserModal
             member={confirm.member}

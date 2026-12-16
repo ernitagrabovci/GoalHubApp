@@ -16,6 +16,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Vlerësimet e lojtarëve — the trainer's ratings screen, opened from the
@@ -121,6 +122,7 @@ const tone = (score: number, C: AppColorsOf<typeof C_LIGHT>) => (score >= 7 ? C.
 const average = (scores: number[]) => scores.reduce((a, b) => a + b, 0) / scores.length;
 
 export default function PlayerRatingsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -209,7 +211,7 @@ export default function PlayerRatingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -349,7 +351,7 @@ export default function PlayerRatingsScreen() {
                           })
                         }
                         accessibilityRole="button"
-                        accessibilityLabel={`Vlerëso ${player.name}`}
+                        accessibilityLabel={tr(`Vlerëso ${player.name}`)}
                         hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                         style={({ pressed }) => [styles.rateBtn, pressed && styles.pressed]}
                       >

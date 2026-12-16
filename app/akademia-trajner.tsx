@@ -7,6 +7,7 @@ import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { I, scaled } from '@/lib/responsive';
 import { useAppColors, usePaletteStyles, useThemedColor, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Akademia, the trainer's own view — opened from the "Akademia" card on the
@@ -46,6 +47,7 @@ type Card = {
 };
 
 export default function TrainerAcademyScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const themed = useThemedColor();
@@ -63,7 +65,7 @@ export default function TrainerAcademyScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -95,7 +97,7 @@ export default function TrainerAcademyScreen() {
                     key={card.id}
                     onPress={card.route ? () => router.push(card.route as never) : undefined}
                     accessibilityRole="button"
-                    accessibilityLabel={card.title}
+                    accessibilityLabel={tr(card.title)}
                     style={({ pressed }) => [
                       styles.card,
                       { backgroundColor: themed(card.bg), borderColor: themed(card.border) },

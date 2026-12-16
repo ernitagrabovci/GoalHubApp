@@ -1,7 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useState,
+} from 'react';
+import { Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -13,6 +23,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { attendanceLabel, durationLabel, trainingDate, trainingTime, typeName } from '@/lib/trainings';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Stërvitja — one session in full, opened from the "Shiko" button on a row of
@@ -44,6 +56,7 @@ const C_LIGHT = {
 };
 
 export default function PlayerTrainingScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -189,7 +202,7 @@ export default function PlayerTrainingScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -292,7 +305,7 @@ export default function PlayerTrainingScreen() {
                     onPress={submitCancel}
                     disabled={saving}
                     accessibilityRole="button"
-                    accessibilityLabel="Anulo lajmërimin e mungesës"
+                    accessibilityLabel={tr('Anulo lajmërimin e mungesës')}
                     style={({ pressed }) => [
                       styles.ghostBtn,
                       saving && styles.btnDisabled,
@@ -358,7 +371,7 @@ export default function PlayerTrainingScreen() {
                       setActionError(null);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel="Raporto mungesë"
+                    accessibilityLabel={tr('Raporto mungesë')}
                     style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]}
                   >
                     <Text style={styles.primaryBtnText}>Raporto mungesë</Text>

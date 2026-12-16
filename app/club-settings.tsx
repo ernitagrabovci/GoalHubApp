@@ -1,13 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +22,8 @@ import type { ApiClubProfile } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Cilësimet e klubit — the second settings sub-page.
@@ -255,6 +259,7 @@ function toForm(club: ApiClubProfile): Form {
 }
 
 export default function ClubSettingsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -384,7 +389,7 @@ export default function ClubSettingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -427,7 +432,7 @@ export default function ClubSettingsScreen() {
                 <Pressable
                   onPress={() => setShowLogo((v) => !v)}
                   accessibilityRole="button"
-                  accessibilityLabel="Ngarko ose ndrysho logon"
+                  accessibilityLabel={tr('Ngarko ose ndrysho logon')}
                   style={({ pressed }) => [styles.logoButton, pressed && styles.pressed]}
                 >
                   {showLogo ? (
@@ -590,7 +595,7 @@ export default function ClubSettingsScreen() {
                 onPress={save}
                 disabled={saving}
                 accessibilityRole="button"
-                accessibilityLabel="Ruaj ndryshimet"
+                accessibilityLabel={tr('Ruaj ndryshimet')}
                 style={({ pressed }) => [
                   styles.btn,
                   styles.btnSave,

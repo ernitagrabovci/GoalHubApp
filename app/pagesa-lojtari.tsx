@@ -17,6 +17,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One player's membership quota — opened from "Shiko" on the Pagesat table.
@@ -74,6 +75,7 @@ const COL_STATUS = 66;
 const COL_ACTION = 62;
 
 export default function PlayerQuotaScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -210,7 +212,7 @@ export default function PlayerQuotaScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -311,7 +313,7 @@ export default function PlayerQuotaScreen() {
                 onPress={() => setRegistering(true)}
                 disabled={!canRegister}
                 accessibilityRole="button"
-                accessibilityLabel="Regjistro pagesën"
+                accessibilityLabel={tr('Regjistro pagesën')}
                 style={({ pressed }) => [
                   styles.controlBtn,
                   !canRegister && styles.controlBtnOff,
@@ -332,7 +334,7 @@ export default function PlayerQuotaScreen() {
                   key={f.label}
                   onPress={() => pickFilter(i)}
                   accessibilityRole="button"
-                  accessibilityLabel={f.label}
+                  accessibilityLabel={tr(f.label)}
                   hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                   style={({ pressed }) => [
                     styles.filterBtn,
@@ -389,7 +391,7 @@ export default function PlayerQuotaScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -450,7 +452,7 @@ export default function PlayerQuotaScreen() {
                               })
                             }
                             accessibilityRole="button"
-                            accessibilityLabel={`Detajet e ${q.period}`}
+                            accessibilityLabel={tr(`Detajet e ${q.period}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                             style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
                           >
@@ -471,7 +473,7 @@ export default function PlayerQuotaScreen() {
                   onPress={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -487,7 +489,7 @@ export default function PlayerQuotaScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       styles.pageSq,
                       p === page && styles.pageSqOn,
@@ -502,7 +504,7 @@ export default function PlayerQuotaScreen() {
                   onPress={() => setPage((p) => Math.min(lastPage, p + 1))}
                   disabled={page >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -525,7 +527,7 @@ export default function PlayerQuotaScreen() {
             style={[styles.ovFill, styles.ovDim]}
             onPress={() => setRegistering(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle dritaren"
+            accessibilityLabel={tr('Mbylle dritaren')}
           />
           <RegisterPaymentModal
             fixedPlayer={{ id: playerId, label: name }}

@@ -1,10 +1,12 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { IconSymbol, type IconSymbolName } from '@/components/ui/icon-symbol';
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
 import { Elevation, Fonts, Radius, type ThemeColors } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
+import { useLanguage } from '@/lib/i18n';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -35,6 +37,7 @@ export function AppButton({
   accessibilityLabel,
   style,
 }: Props) {
+  const { tr } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const inactive = disabled || loading;
@@ -51,7 +54,7 @@ export function AppButton({
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={tr(accessibilityLabel ?? label)}
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={[
         styles.base,

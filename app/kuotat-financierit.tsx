@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +22,8 @@ import { dmy, monthLabel, statusLabel, statusRank, STATUS_TONE, usd } from '@/li
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Kuotat e anëtarësisë — the whole club's membership fees, opened from
@@ -62,6 +66,7 @@ const COL_STATUS = 66;
 const COL_ACTION = 88;
 
 export default function MembershipFeesScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -163,7 +168,7 @@ export default function MembershipFeesScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -199,7 +204,7 @@ export default function MembershipFeesScreen() {
                 <Pressable
                   onPress={() => setTeamOpen(!teamOpen)}
                   accessibilityRole="button"
-                  accessibilityLabel="Filtro sipas ekipit"
+                  accessibilityLabel={tr('Filtro sipas ekipit')}
                   style={({ pressed }) => [styles.pickBox, pressed && styles.pressed]}
                 >
                   <Text style={styles.pickText} numberOfLines={1}>
@@ -213,7 +218,7 @@ export default function MembershipFeesScreen() {
                     <Pressable
                       onPress={() => pickTeam(null)}
                       accessibilityRole="button"
-                      accessibilityLabel="Të gjitha"
+                      accessibilityLabel={tr('Të gjitha')}
                       style={[styles.pickOpt, teamId === null && styles.pickOptActive]}
                     >
                       <Text
@@ -230,7 +235,7 @@ export default function MembershipFeesScreen() {
                           key={t.id}
                           onPress={() => pickTeam(t.id)}
                           accessibilityRole="button"
-                          accessibilityLabel={t.name}
+                          accessibilityLabel={tr(t.name)}
                           style={[styles.pickOpt, active && styles.pickOptActive]}
                         >
                           <Text
@@ -254,7 +259,7 @@ export default function MembershipFeesScreen() {
                   style={styles.searchInput}
                   placeholder="Kërko anëtar..."
                   placeholderTextColor={C.grayText}
-                  accessibilityLabel="Kërko anëtar"
+                  accessibilityLabel={tr('Kërko anëtar')}
                   value={query}
                   onChangeText={setQuery}
                   onSubmitEditing={runSearch}
@@ -267,7 +272,7 @@ export default function MembershipFeesScreen() {
               <Pressable
                 onPress={runSearch}
                 accessibilityRole="button"
-                accessibilityLabel="Kërko"
+                accessibilityLabel={tr('Kërko')}
                 style={({ pressed }) => [styles.searchBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.searchBtnText}>Kërko</Text>
@@ -317,7 +322,7 @@ export default function MembershipFeesScreen() {
                       <Pressable
                         onPress={retry}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                       >
                         <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -391,7 +396,7 @@ export default function MembershipFeesScreen() {
                                 })
                               }
                               accessibilityRole="button"
-                              accessibilityLabel={`Regjistro pagesën e ${r.name}`}
+                              accessibilityLabel={tr(`Regjistro pagesën e ${r.name}`)}
                               hitSlop={{ top: 7, bottom: 7, left: 3, right: 3 }}
                               style={({ pressed }) => [styles.actReg, pressed && styles.pressed]}
                             >
@@ -422,7 +427,7 @@ export default function MembershipFeesScreen() {
                                 })
                               }
                               accessibilityRole="button"
-                              accessibilityLabel={`Shiko ${r.name}`}
+                              accessibilityLabel={tr(`Shiko ${r.name}`)}
                               hitSlop={{ top: 7, bottom: 7, left: 3, right: 3 }}
                               style={({ pressed }) => [styles.actShiko, pressed && styles.pressed]}
                             >
@@ -444,7 +449,7 @@ export default function MembershipFeesScreen() {
                   onPress={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -460,7 +465,7 @@ export default function MembershipFeesScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       styles.pageSq,
                       p === page && styles.pageSqOn,
@@ -475,7 +480,7 @@ export default function MembershipFeesScreen() {
                   onPress={() => setPage((p) => Math.min(lastPage, p + 1))}
                   disabled={page >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

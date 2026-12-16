@@ -13,6 +13,7 @@ import { STATUS_TONE, dmy, monthLabel, statusLabel, usd } from '@/lib/finance';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Kuotat — the child's club fees, opened from the "Kuotat" card on the
@@ -78,6 +79,7 @@ const COLS: { key: keyof Quota; label: string; width: number; strong?: boolean }
 ];
 
 export default function ChildFeesScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -135,7 +137,7 @@ export default function ChildFeesScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -226,7 +228,7 @@ export default function ChildFeesScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -242,7 +244,7 @@ export default function ChildFeesScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -256,7 +258,7 @@ export default function ChildFeesScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

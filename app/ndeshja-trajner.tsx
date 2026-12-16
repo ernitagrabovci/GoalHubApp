@@ -11,6 +11,7 @@ import { formatDateTime, monthName } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One upcoming match, the trainer's own view — opened from "Shiko" on the
@@ -45,6 +46,7 @@ const SEASON_YEAR = '2026';
 const INFO_LABELS = ['Kundërshtari', 'Gara', 'Data', 'Vendodhja'];
 
 export default function TrainerMatchViewScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -117,7 +119,7 @@ export default function TrainerMatchViewScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -161,7 +163,7 @@ export default function TrainerMatchViewScreen() {
                   })
                 }
                 accessibilityRole="button"
-                accessibilityLabel="Cakto formacion"
+                accessibilityLabel={tr('Cakto formacion')}
                 style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.actionText}>Cakto formacion</Text>
@@ -169,7 +171,7 @@ export default function TrainerMatchViewScreen() {
               <Pressable
                 onPress={openResult}
                 accessibilityRole="button"
-                accessibilityLabel="Fut rezultatin"
+                accessibilityLabel={tr('Fut rezultatin')}
                 style={({ pressed }) => [styles.actionBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.actionText}>Fut Rezultatin</Text>
@@ -236,7 +238,7 @@ export default function TrainerMatchViewScreen() {
                     <Pressable
                       onPress={openResult}
                       accessibilityRole="button"
-                      accessibilityLabel="Shto statistika"
+                      accessibilityLabel={tr('Shto statistika')}
                       hitSlop={{ top: 8, bottom: 8 }}
                       style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
                     >

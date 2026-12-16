@@ -1,7 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedPressable } from '@/components/ui/animated-pressable';
@@ -16,6 +20,7 @@ import {
 } from '@/constants/theme';
 import { useLanguage } from '@/lib/i18n';
 import { useTheme, useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 /** The goalhub brand row shown at the top of every screen. */
 export function BrandHeader() {

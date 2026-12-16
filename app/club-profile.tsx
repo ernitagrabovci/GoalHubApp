@@ -1,13 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +22,8 @@ import type { ApiClubProfile } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Profil i klubit — the club's single profile-editing page (admin).
@@ -257,6 +261,7 @@ function toForm(club: ApiClubProfile): Form {
 }
 
 export default function ClubProfileScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -366,7 +371,7 @@ export default function ClubProfileScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons
@@ -417,7 +422,7 @@ export default function ClubProfileScreen() {
                 <Pressable
                   onPress={() => setShowLogo((v) => !v)}
                   accessibilityRole="button"
-                  accessibilityLabel="Ngarko ose ndrysho logon"
+                  accessibilityLabel={tr('Ngarko ose ndrysho logon')}
                   style={({ pressed }) => [styles.logoButton, pressed && styles.pressed]}
                 >
                   {showLogo ? (
@@ -486,7 +491,7 @@ export default function ClubProfileScreen() {
               <Pressable
                 onPress={() => router.push('/competitions')}
                 accessibilityRole="button"
-                accessibilityLabel="Hap kompeticionet"
+                accessibilityLabel={tr('Hap kompeticionet')}
                 style={({ pressed }) => [
                   styles.quickCard,
                   styles.quickCardA,
@@ -500,7 +505,7 @@ export default function ClubProfileScreen() {
               <Pressable
                 onPress={() => router.push('/sezoni')}
                 accessibilityRole="button"
-                accessibilityLabel="Hap sezonin"
+                accessibilityLabel={tr('Hap sezonin')}
                 style={({ pressed }) => [
                   styles.quickCard,
                   styles.quickCardB,
@@ -517,7 +522,7 @@ export default function ClubProfileScreen() {
             <Pressable
               onPress={() => router.push('/fushat')}
               accessibilityRole="button"
-              accessibilityLabel="Hap fushat e stërvitjes"
+              accessibilityLabel={tr('Hap fushat e stërvitjes')}
               style={({ pressed }) => [
                 styles.trainingCard,
                 styles.cardGap,
@@ -589,7 +594,7 @@ export default function ClubProfileScreen() {
                 onPress={save}
                 disabled={saving}
                 accessibilityRole="button"
-                accessibilityLabel="Ruaj ndryshimet"
+                accessibilityLabel={tr('Ruaj ndryshimet')}
                 style={({ pressed }) => [
                   styles.btn,
                   styles.btnSave,
@@ -629,12 +634,13 @@ function ColorSwatch({ label, color }: { label: string; color: string }) {
 }
 
 function GoButton({ color, onPress }: { color: string; onPress?: () => void }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Vazhdo"
+      accessibilityLabel={tr('Vazhdo')}
       onPress={onPress}
       style={({ pressed }) => [styles.goBtn, { backgroundColor: color }, pressed && styles.goPressed]}
     >

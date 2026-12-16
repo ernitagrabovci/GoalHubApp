@@ -2,14 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +37,9 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession, type Role } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Siguria — the fifth settings sub-page.
@@ -216,6 +221,7 @@ function ActionRow({
 /* ------------------------------------------------------------------ */
 
 export default function SecuritySettingsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -291,7 +297,7 @@ export default function SecuritySettingsScreen() {
   const score: number = twoFactor?.enabled ? 4 : 3;
 
   const alertError = (e: unknown) =>
-    Alert.alert(
+    appAlert(
       'Veprimi dështoi',
       e instanceof ApiError && e.status !== 0 && e.message
         ? e.message
@@ -381,7 +387,7 @@ export default function SecuritySettingsScreen() {
   /* Deactivating is reversible: it flips the flag, then the session ends. */
   const onDeactivate = () => {
     if (!token || dangerBusy) return;
-    Alert.alert(
+    appAlert(
       'Çaktivizo llogarinë',
       'Llogaria do të çaktivizohet dhe do të dilni. Mund ta riaktivizoni më vonë.',
       [
@@ -429,7 +435,7 @@ export default function SecuritySettingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -562,7 +568,7 @@ export default function SecuritySettingsScreen() {
                         maxLength={6}
                         editable={!panelBusy}
                         textContentType="oneTimeCode"
-                        accessibilityLabel="Kodi 6-shifror"
+                        accessibilityLabel={tr('Kodi 6-shifror')}
                       />
 
                       {panelError ? (
@@ -621,7 +627,7 @@ export default function SecuritySettingsScreen() {
                     autoCapitalize="none"
                     autoCorrect={false}
                     editable={!panelBusy}
-                    accessibilityLabel="Fjalëkalimi"
+                    accessibilityLabel={tr('Fjalëkalimi')}
                   />
                   <TextInput
                     style={styles.panelField}
@@ -633,7 +639,7 @@ export default function SecuritySettingsScreen() {
                     autoCorrect={false}
                     maxLength={20}
                     editable={!panelBusy}
-                    accessibilityLabel="Kodi i autentikimit"
+                    accessibilityLabel={tr('Kodi i autentikimit')}
                   />
 
                   {panelError ? (

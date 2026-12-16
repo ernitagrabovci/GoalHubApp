@@ -120,7 +120,7 @@ export default function ProfileScreen() {
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
   const { user, token, signOut } = useSession();
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const [children, setChildren] = useState<ApiChild[] | null>(null);
   const [childrenError, setChildrenError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -258,7 +258,7 @@ export default function ProfileScreen() {
                           })
                         }
                         accessibilityRole="button"
-                        accessibilityLabel={child.name ?? t('profile.linkedChild')}
+                        accessibilityLabel={tr(child.name ?? t('profile.linkedChild'))}
                         style={({ pressed }) => [styles.childCard, pressed && styles.pressed]}
                       >
                         <View style={styles.childHead}>
@@ -369,6 +369,7 @@ function SettingRow({
   tint: string;
   onPress: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
@@ -376,7 +377,7 @@ function SettingRow({
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
     >
       <View style={[styles.rowIcon, { backgroundColor: chip }]}>
         <IconSymbol name={icon} size={I(18)} color={tint} />

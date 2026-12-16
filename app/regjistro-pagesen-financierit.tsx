@@ -13,6 +13,7 @@ import type { PickedFile } from '@/lib/api/upload';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Regjistro pagesën — opened from "Regjistro pagesën" on an unpaid row of the
@@ -70,6 +71,7 @@ function today(): string {
 }
 
 export default function RegisterPaymentScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -173,7 +175,7 @@ export default function RegisterPaymentScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -270,7 +272,7 @@ export default function RegisterPaymentScreen() {
                   <Pressable
                     onPress={pickDoc}
                     accessibilityRole="button"
-                    accessibilityLabel="Ngarko dëshminë e pagesës"
+                    accessibilityLabel={tr('Ngarko dëshminë e pagesës')}
                     style={({ pressed }) => [styles.fileCircle, pressed && styles.pressed]}
                   >
                     <MaterialCommunityIcons
@@ -295,7 +297,7 @@ export default function RegisterPaymentScreen() {
                   onPress={save}
                   disabled={saving}
                   accessibilityRole="button"
-                  accessibilityLabel="Regjistro pagesën"
+                  accessibilityLabel={tr('Regjistro pagesën')}
                   style={({ pressed }) => [
                     styles.saveBtn,
                     saving && styles.saveBtnOff,
@@ -327,6 +329,7 @@ function Select({
   options: string[];
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [open, setOpen] = useState(false);
@@ -336,7 +339,7 @@ function Select({
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
-        accessibilityLabel="Metoda e pagesës"
+        accessibilityLabel={tr('Metoda e pagesës')}
         style={({ pressed }) => [styles.sel, pressed && styles.pressed]}
       >
         <Text style={styles.selText} numberOfLines={1}>
@@ -356,7 +359,7 @@ function Select({
                   setOpen(false);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={o}
+                accessibilityLabel={tr(o)}
                 style={[styles.opt, active && styles.optActive]}
               >
                 <Text style={[styles.optText, active && styles.optTextActive]} numberOfLines={1}>

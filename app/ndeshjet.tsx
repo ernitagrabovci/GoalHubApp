@@ -15,6 +15,7 @@ import { MONTHS_SHORT_UPPER, pad2 } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Ndeshjet — opened from the "Ndeshjet e sotme" section on the admin
@@ -145,6 +146,7 @@ async function fetchAllMatches(token: string, signal: AbortSignal): Promise<ApiM
 }
 
 export default function MatchesScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -262,7 +264,7 @@ export default function MatchesScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -291,7 +293,7 @@ export default function MatchesScreen() {
                 <Pressable
                   onPress={() => setFilterOpen((v) => !v)}
                   accessibilityRole="button"
-                  accessibilityLabel="Filtro sipas ekipit"
+                  accessibilityLabel={tr('Filtro sipas ekipit')}
                   style={({ pressed }) => [styles.teamBtn, pressed && styles.pressed]}
                 >
                   <Text style={styles.teamBtnText} numberOfLines={1}>
@@ -336,7 +338,7 @@ export default function MatchesScreen() {
               <Pressable
                 onPress={() => setAdding(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Shto ndeshje"
+                accessibilityLabel={tr('Shto ndeshje')}
                 hitSlop={{ top: 4, bottom: 4 }}
                 style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
               >
@@ -359,7 +361,7 @@ export default function MatchesScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -433,7 +435,7 @@ export default function MatchesScreen() {
                           })
                         }
                         accessibilityRole="button"
-                        accessibilityLabel="Shiko ndeshjen"
+                        accessibilityLabel={tr('Shiko ndeshjen')}
                         hitSlop={{ top: 10, bottom: 10, left: 2, right: 2 }}
                         style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
                       >
@@ -442,7 +444,7 @@ export default function MatchesScreen() {
                       <Pressable
                         onPress={() => setEditing(filtered.find((m) => m.id === f.id) ?? null)}
                         accessibilityRole="button"
-                        accessibilityLabel="Edito ndeshjen"
+                        accessibilityLabel={tr('Edito ndeshjen')}
                         hitSlop={{ top: 10, bottom: 10, left: 2, right: 2 }}
                         style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
                       >
@@ -461,7 +463,7 @@ export default function MatchesScreen() {
                   onPress={() => setUpcomingPage(upcomingCur - 1)}
                   disabled={upcomingCur <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -477,7 +479,7 @@ export default function MatchesScreen() {
                     key={p}
                     onPress={() => setUpcomingPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     hitSlop={{ top: 5, bottom: 5 }}
                     style={({ pressed }) => [
                       p === upcomingCur ? styles.pageSqActive : styles.pageSq,
@@ -492,7 +494,7 @@ export default function MatchesScreen() {
                   onPress={() => setUpcomingPage(upcomingCur + 1)}
                   disabled={upcomingCur >= upcomingLast}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -537,7 +539,7 @@ export default function MatchesScreen() {
                     <Pressable
                       onPress={retry}
                       accessibilityRole="button"
-                      accessibilityLabel="Provo përsëri"
+                      accessibilityLabel={tr('Provo përsëri')}
                       style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                     >
                       <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -602,7 +604,7 @@ export default function MatchesScreen() {
                             })
                           }
                           accessibilityRole="button"
-                          accessibilityLabel="Shiko ndeshjen"
+                          accessibilityLabel={tr('Shiko ndeshjen')}
                           hitSlop={{ top: 10, bottom: 10, left: 2, right: 2 }}
                           style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
                         >
@@ -622,7 +624,7 @@ export default function MatchesScreen() {
                   onPress={() => setPlayedPage(playedCur - 1)}
                   disabled={playedCur <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -638,7 +640,7 @@ export default function MatchesScreen() {
                     key={p}
                     onPress={() => setPlayedPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     hitSlop={{ top: 5, bottom: 5 }}
                     style={({ pressed }) => [
                       p === playedCur ? styles.pageSqActive : styles.pageSq,
@@ -653,7 +655,7 @@ export default function MatchesScreen() {
                   onPress={() => setPlayedPage(playedCur + 1)}
                   disabled={playedCur >= playedLast}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,

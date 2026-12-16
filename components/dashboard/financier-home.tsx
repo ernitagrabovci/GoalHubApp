@@ -25,6 +25,7 @@ import type { ApiFee, FinanceStats } from '@/lib/api/types';
 import { dmy, usd } from '@/lib/finance';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * GoalHub Finance Home Dashboard (Financieri)
@@ -70,6 +71,7 @@ const SUMMARY_LABELS = ['Të paguar', 'Të papaguara', 'Me vonesë', 'Në total'
    ========================================================= */
 
 export function FinancierHome() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(DashboardC);
   const styles = usePaletteStyles(createStyles, C);
@@ -178,7 +180,7 @@ export function FinancierHome() {
                 <Pressable
                   onPress={retry}
                   accessibilityRole="button"
-                  accessibilityLabel="Provo përsëri"
+                  accessibilityLabel={tr('Provo përsëri')}
                   style={({ pressed }) => [styles.loadRetry, pressed && styles.pressed]}
                 >
                   <Text style={styles.loadRetryText}>Provo përsëri</Text>

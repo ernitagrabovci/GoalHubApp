@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -13,6 +13,8 @@ import type { ApiDrill } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Ushtrime — opened from "Ushtrime" on the trainer's Akademia page. The
@@ -58,6 +60,7 @@ function pageWindow(current: number, last: number, span = 4): number[] {
 }
 
 export default function TrainerDrillsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -105,7 +108,7 @@ export default function TrainerDrillsScreen() {
 
   const confirmDelete = (d: ApiDrill) => {
     if (!token || busyId !== null) return;
-    Alert.alert('Fshij ushtrimin', `A jeni i sigurt që dëshironi ta fshini "${d.title}"?`, [
+    appAlert('Fshij ushtrimin', `A jeni i sigurt që dëshironi ta fshini "${d.title}"?`, [
       { text: 'Anulo', style: 'cancel' },
       {
         text: 'Fshi',
@@ -120,7 +123,7 @@ export default function TrainerDrillsScreen() {
                 router.replace('/login');
                 return;
               }
-              Alert.alert(
+              appAlert(
                 'Veprimi dështoi',
                 e instanceof ApiError && e.status !== 0 && e.message
                   ? e.message
@@ -145,7 +148,7 @@ export default function TrainerDrillsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -172,7 +175,7 @@ export default function TrainerDrillsScreen() {
             <Pressable
               onPress={() => router.push('/taktik-bord-trajner')}
               accessibilityRole="button"
-              accessibilityLabel="Stërvitje e re"
+              accessibilityLabel={tr('Stërvitje e re')}
               style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
             >
               <Text style={styles.addText} numberOfLines={1}>
@@ -236,7 +239,7 @@ export default function TrainerDrillsScreen() {
                         onPress={() => open(d)}
                         disabled={busyId !== null}
                         accessibilityRole="button"
-                        accessibilityLabel={`Hap ${d.title}`}
+                        accessibilityLabel={tr(`Hap ${d.title}`)}
                         hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                         style={({ pressed }) => [
                           styles.actHap,
@@ -250,7 +253,7 @@ export default function TrainerDrillsScreen() {
                         onPress={() => confirmDelete(d)}
                         disabled={busyId !== null}
                         accessibilityRole="button"
-                        accessibilityLabel={`Fshi ${d.title}`}
+                        accessibilityLabel={tr(`Fshi ${d.title}`)}
                         hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                         style={({ pressed }) => [
                           styles.actDel,
@@ -273,7 +276,7 @@ export default function TrainerDrillsScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -289,7 +292,7 @@ export default function TrainerDrillsScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -303,7 +306,7 @@ export default function TrainerDrillsScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

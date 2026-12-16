@@ -1,13 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
+import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +23,9 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Cilësimet e sezonit — the third settings sub-page.
@@ -86,6 +91,7 @@ function durationDays(start: string | null | undefined, end: string | null | und
 }
 
 export default function SeasonSettingsScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -134,7 +140,7 @@ export default function SeasonSettingsScreen() {
           router.replace('/login');
           return;
         }
-        Alert.alert(
+        appAlert(
           'Veprimi dështoi',
           e instanceof ApiError && e.status !== 0 && e.message
             ? e.message
@@ -151,7 +157,7 @@ export default function SeasonSettingsScreen() {
 
   const onDelete = (season: ApiSeason) => {
     if (season.id == null || season.is_active) return;
-    Alert.alert(
+    appAlert(
       'Fshi sezonin',
       `A jeni i sigurt që dëshironi ta fshini sezonin "${season.name}"?`,
       [
@@ -183,7 +189,7 @@ export default function SeasonSettingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -281,7 +287,7 @@ export default function SeasonSettingsScreen() {
                                   onPress={() => onActivate(s)}
                                   disabled={s.is_active || busyId !== null}
                                   accessibilityRole="button"
-                                  accessibilityLabel={`Aktivizo sezonin ${s.name}`}
+                                  accessibilityLabel={tr(`Aktivizo sezonin ${s.name}`)}
                                   hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                                   style={({ pressed }) => [
                                     styles.actBtn,
@@ -295,7 +301,7 @@ export default function SeasonSettingsScreen() {
                                   onPress={() => onDelete(s)}
                                   disabled={s.is_active || busyId !== null}
                                   accessibilityRole="button"
-                                  accessibilityLabel={`Fshi sezonin ${s.name}`}
+                                  accessibilityLabel={tr(`Fshi sezonin ${s.name}`)}
                                   hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                                   style={({ pressed }) => [
                                     styles.delBtn,
@@ -354,6 +360,7 @@ function NewSeasonModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [name, setName] = useState('');
@@ -407,7 +414,7 @@ function NewSeasonModal({
         style={[styles.ovFill, styles.ovDim]}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Mbylle dritaren"
+        accessibilityLabel={tr('Mbylle dritaren')}
       />
 
       <View style={styles.nsCard}>

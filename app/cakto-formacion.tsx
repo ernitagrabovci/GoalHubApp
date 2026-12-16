@@ -13,6 +13,7 @@ import { monthName } from '@/lib/domain/date';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Cakto formacion — opened from the button of the same name on the trainer's
@@ -106,6 +107,7 @@ const INSTRUCTIONS = [
 const CLOSED = 'Jashtë';
 
 export default function SetFormationScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -272,7 +274,7 @@ export default function SetFormationScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -327,7 +329,7 @@ export default function SetFormationScreen() {
                     onPress={publish}
                     disabled={saving}
                     accessibilityRole="button"
-                    accessibilityLabel="Publiko formacionin"
+                    accessibilityLabel={tr('Publiko formacionin')}
                     style={({ pressed }) => [
                       styles.publishBtn,
                       saving && styles.publishBtnOff,
@@ -467,6 +469,7 @@ function Pick({
   isOff?: (option: string) => boolean;
   onChange: (v: string) => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   return (
@@ -474,7 +477,7 @@ function Pick({
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        accessibilityLabel={`Zgjedh: ${value}`}
+        accessibilityLabel={tr(`Zgjedh: ${value}`)}
         style={({ pressed }) => [styles.sel, pressed && styles.pressed]}
       >
         <Text style={styles.selText} numberOfLines={1}>
@@ -497,7 +500,7 @@ function Pick({
                   setOpen(false);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={o}
+                accessibilityLabel={tr(o)}
                 style={[styles.selOpt, active && styles.selOptActive, off && styles.selOptOff]}
               >
                 <Text

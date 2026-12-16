@@ -1,8 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { Tactical } from '@/constants/tactical-theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 type Option = { value: string; label: string };
 

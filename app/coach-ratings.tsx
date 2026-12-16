@@ -14,6 +14,7 @@ import type { ApiTeam, PlayerRatingRow } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Vlerësimi i trajnerit — opened from the "Vlerësimet" card on the players
@@ -79,6 +80,7 @@ const toRatedPlayer = (row: PlayerRatingRow): RatedPlayer => ({
 const tone = (score: number, C: AppColorsOf<typeof C_LIGHT>) => (score >= 7 ? C.green : C.red);
 
 export default function CoachRatingsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -145,7 +147,7 @@ export default function CoachRatingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -243,7 +245,7 @@ export default function CoachRatingsScreen() {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel={`Hap profilin e ${player.name}`}
+                      accessibilityLabel={tr(`Hap profilin e ${player.name}`)}
                       hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                       style={({ pressed }) => [styles.verdict, pressed && styles.pressed]}
                     >

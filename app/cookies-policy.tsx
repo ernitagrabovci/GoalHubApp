@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/dashboard/dashboard-text';
 import { LegalPage, type LegalSection } from '@/components/legal/legal-page';
@@ -6,6 +6,7 @@ import { Fonts } from '@/constants/theme';
 import { scaled } from '@/lib/responsive';
 import { usePersistedState } from '@/lib/storage';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
 
 const C_LIGHT = {
   green: '#2E7D5B',
@@ -71,7 +72,7 @@ export default function CookiesPolicyScreen() {
 
   const choose = (value: CookieChoice) => {
     setChoice(value);
-    Alert.alert('Preferenca u ruajt', `Zgjedhja juaj: ${CHOICE_LABEL[value]}.`);
+    appAlert('Preferenca u ruajt', `Zgjedhja juaj: ${CHOICE_LABEL[value]}.`);
   };
 
   return (

@@ -15,6 +15,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Raporti i pagesave — opened from "Vazhdo" on the Raportet e pagesave card
@@ -87,6 +88,7 @@ function share(part: number, total: number): number {
 }
 
 export default function PaymentReportScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -186,7 +188,7 @@ export default function PaymentReportScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -350,7 +352,7 @@ export default function PaymentReportScreen() {
                     <Pressable
                       onPress={retry}
                       accessibilityRole="button"
-                      accessibilityLabel="Provo përsëri"
+                      accessibilityLabel={tr('Provo përsëri')}
                       style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                     >
                       <Text style={styles.stateRetryText}>Provo përsëri</Text>

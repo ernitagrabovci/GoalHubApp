@@ -27,6 +27,7 @@ import type {
 } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * GoalHub Admin Home Dashboard (light-only).
@@ -107,6 +108,7 @@ function hhmm(iso: string | null): string {
 }
 
 export function AdminHome() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(DashboardC);
   const styles = usePaletteStyles(createStyles, C);
@@ -219,7 +221,7 @@ export function AdminHome() {
                 <Pressable
                   onPress={retry}
                   accessibilityRole="button"
-                  accessibilityLabel="Provo përsëri"
+                  accessibilityLabel={tr('Provo përsëri')}
                   style={({ pressed }) => [styles.loadRetry, pressed && styles.pressed]}
                 >
                   <Text style={styles.loadRetryText}>Provo përsëri</Text>

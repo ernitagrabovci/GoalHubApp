@@ -12,6 +12,7 @@ import type { ApiNotification, Paginated } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Njoftimet — the trainer's own inbox, opened from the bell in the trainer
@@ -70,6 +71,7 @@ function stamp(iso: string | null): string {
 }
 
 export default function TrainerNotificationsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -123,7 +125,7 @@ export default function TrainerNotificationsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -159,7 +161,7 @@ export default function TrainerNotificationsScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>

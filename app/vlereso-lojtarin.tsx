@@ -1,12 +1,18 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +24,8 @@ import { ratePlayer } from '@/lib/api/players';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Vlerëso lojtarin — the trainer's grading form, opened from the "Vlerëso"
@@ -155,6 +163,7 @@ function RatingRow({
 }
 
 export default function RatePlayerScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -240,7 +249,7 @@ export default function RatePlayerScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -339,7 +348,7 @@ export default function RatePlayerScreen() {
                 <Pressable
                   onPress={() => router.back()}
                   accessibilityRole="button"
-                  accessibilityLabel="Anulo"
+                  accessibilityLabel={tr('Anulo')}
                   style={({ pressed }) => [
                     styles.btn,
                     styles.btnCancel,
@@ -352,7 +361,7 @@ export default function RatePlayerScreen() {
                   onPress={save}
                   disabled={saving}
                   accessibilityRole="button"
-                  accessibilityLabel="Ruaj vlerësimin"
+                  accessibilityLabel={tr('Ruaj vlerësimin')}
                   style={({ pressed }) => [
                     styles.btn,
                     styles.btnCreate,

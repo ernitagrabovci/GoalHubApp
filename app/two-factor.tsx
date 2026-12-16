@@ -1,5 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -8,7 +11,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +23,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { postAuthLanding } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Second step of login for accounts with an authenticator app. The password
@@ -52,6 +56,7 @@ function errorMessage(error: unknown): string {
 }
 
 export default function TwoFactorScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -118,7 +123,7 @@ export default function TwoFactorScreen() {
             hitSlop={10}
             onPress={() => router.back()}
             accessibilityRole="button"
-            accessibilityLabel="Kthehu"
+            accessibilityLabel={tr('Kthehu')}
           >
             <MaterialCommunityIcons name="chevron-left" size={I(26)} color={C.textText} />
             <Text style={styles.backText}>Kthehu</Text>
@@ -159,7 +164,7 @@ export default function TwoFactorScreen() {
               editable={!busy}
               textContentType="oneTimeCode"
               onSubmitEditing={submit}
-              accessibilityLabel={recovery ? 'Kodi i rikuperimit' : 'Kodi 6-shifror'}
+              accessibilityLabel={tr(recovery ? 'Kodi i rikuperimit' : 'Kodi 6-shifror')}
             />
 
             {error ? (

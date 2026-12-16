@@ -13,6 +13,7 @@ import { Text } from '@/components/dashboard/dashboard-text';
 import { Fonts } from '@/constants/theme';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { I, scaled } from '@/lib/responsive';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Shared shell for the three legal pages (Privacy Policy, Terms of Service,
@@ -42,6 +43,7 @@ type LegalPageProps = {
 };
 
 export function LegalPage({ title, sections, footer }: LegalPageProps) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -58,7 +60,7 @@ export function LegalPage({ title, sections, footer }: LegalPageProps) {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

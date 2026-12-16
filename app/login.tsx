@@ -1,5 +1,9 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -8,7 +12,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +30,7 @@ import { scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { postAuthLanding } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
 
 /**
  * Login. Credentials are exchanged for a Sanctum token against the API; a
@@ -88,10 +92,14 @@ export default function LoginScreen() {
   const [heroIn] = useState(() => new Animated.Value(0));
   const [formIn] = useState(() => new Animated.Value(0));
 
-  // Already signed in (e.g. restored from storage) — skip the form.
-  useEffect(() => {
-    if (user) router.replace('/');
-  }, [user, router]);
+  // Already signed in (e.g. restored from storage) — skip the form. Focus-only:
+  // this screen stays mounted under pushed screens (the payment flow), and a
+  // session refresh there must not steal navigation from the screen on top.
+  useFocusEffect(
+    useCallback(() => {
+      if (user) router.replace('/');
+    }, [user, router])
+  );
 
   // Restrained entrance: hero, then form. Reduced motion snaps to the end.
   useEffect(() => {

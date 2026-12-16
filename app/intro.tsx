@@ -1,7 +1,21 @@
-import { useVideoPlayer, VideoView } from 'expo-video';
+import {
+  useVideoPlayer,
+  VideoView,
+} from 'expo-video';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Animated,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Fonts, Spacing, type ThemeColors } from '@/constants/theme';
@@ -9,6 +23,7 @@ import { useLanguage } from '@/lib/i18n';
 import { useReducedMotion } from '@/lib/motion';
 import { useSession } from '@/lib/session';
 import { useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 const PLAY_OFFSET_S = 3;
 const DISMISS_AFTER_PLAY_MS = 3500;

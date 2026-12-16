@@ -1,12 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as DocumentPicker from 'expo-document-picker';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,6 +28,8 @@ import { dmy, monthLabel, statusLabel, STATUS_TONE, usd } from '@/lib/finance';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One payment — opened from "Detajet" on the player's quota table. The row's
@@ -89,6 +96,7 @@ const CONTRACT_TYPE: Record<string, string> = {
 };
 
 export default function PaymentDetailScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -287,7 +295,7 @@ export default function PaymentDetailScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -371,7 +379,7 @@ export default function PaymentDetailScreen() {
                   }
                   disabled={playerId == null}
                   accessibilityRole="button"
-                  accessibilityLabel="Shiko profilin e plotë"
+                  accessibilityLabel={tr('Shiko profilin e plotë')}
                   style={({ pressed }) => [styles.pLinkWrap, pressed && styles.pressed]}
                 >
                   <Text style={styles.pLink} numberOfLines={2}>
@@ -498,7 +506,7 @@ export default function PaymentDetailScreen() {
                   <Pressable
                     onPress={pickDoc}
                     accessibilityRole="button"
-                    accessibilityLabel="Ngarko dokumentin e pagesës"
+                    accessibilityLabel={tr('Ngarko dokumentin e pagesës')}
                     style={({ pressed }) => [styles.fileBtn, pressed && styles.pressed]}
                   >
                     <View style={styles.fileCircle}>
@@ -520,7 +528,7 @@ export default function PaymentDetailScreen() {
                   onPress={submit}
                   disabled={saving}
                   accessibilityRole="button"
-                  accessibilityLabel="Regjistro pagesën"
+                  accessibilityLabel={tr('Regjistro pagesën')}
                   style={({ pressed }) => [
                     styles.greenBtn,
                     saving && styles.btnOff,
@@ -610,7 +618,7 @@ export default function PaymentDetailScreen() {
                   }
                   disabled={playerId == null}
                   accessibilityRole="button"
-                  accessibilityLabel="Shiko të gjitha"
+                  accessibilityLabel={tr('Shiko të gjitha')}
                   style={({ pressed }) => [styles.allRow, pressed && styles.pressed]}
                 >
                   <Text style={styles.allText}>Shiko të gjitha</Text>

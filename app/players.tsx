@@ -2,14 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +29,8 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Lojtarët — opened from the "Lojtarët" card on the admin dashboard.
@@ -154,6 +158,7 @@ const COLS: Col[] = [
 const ACTIONS_W = 96;
 
 export default function PlayersScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -319,7 +324,7 @@ export default function PlayersScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -407,7 +412,7 @@ export default function PlayersScreen() {
             <Pressable
               onPress={() => router.push('/register-player')}
               accessibilityRole="button"
-              accessibilityLabel="Shto lojtar të ri"
+              accessibilityLabel={tr('Shto lojtar të ri')}
               style={({ pressed }) => [styles.newPlayer, pressed && styles.pressed]}
             >
               <View style={styles.newPlayerPlus}>
@@ -446,7 +451,7 @@ export default function PlayersScreen() {
                     key={key}
                     onPress={() => setOpenFilter((cur) => (cur === key ? null : key))}
                     accessibilityRole="button"
-                    accessibilityLabel={`Filtro: ${filterLabel(key, fallback)}`}
+                    accessibilityLabel={tr(`Filtro: ${filterLabel(key, fallback)}`)}
                     style={({ pressed }) => [
                       styles.filterBox,
                       openFilter === key && styles.filterBoxOpen,
@@ -481,7 +486,7 @@ export default function PlayersScreen() {
                         key={String(item.value)}
                         onPress={() => applyFilter(openFilter, item.value)}
                         accessibilityRole="button"
-                        accessibilityLabel={item.label}
+                        accessibilityLabel={tr(item.label)}
                         hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                         style={({ pressed }) => [
                           styles.filterChip,
@@ -563,7 +568,7 @@ export default function PlayersScreen() {
                               })
                             }
                             accessibilityRole="button"
-                            accessibilityLabel={`Shiko ${p.name ?? 'lojtarin'}`}
+                            accessibilityLabel={tr(`Shiko ${p.name ?? 'lojtarin'}`)}
                             hitSlop={{ top: 7, bottom: 7, left: 3, right: 3 }}
                             style={({ pressed }) => [styles.rowBtn, pressed && styles.pressed]}
                           >
@@ -577,7 +582,7 @@ export default function PlayersScreen() {
                               })
                             }
                             accessibilityRole="button"
-                            accessibilityLabel="Edito"
+                            accessibilityLabel={tr('Edito')}
                             hitSlop={{ top: 7, bottom: 7, left: 3, right: 3 }}
                             style={({ pressed }) => [styles.rowBtn, pressed && styles.pressed]}
                           >
@@ -598,7 +603,7 @@ export default function PlayersScreen() {
                   <Pressable
                     onPress={() => setReloadKey((k) => k + 1)}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.retryBtn, pressed && styles.pressed]}
                   >
                     <Text style={styles.retryText}>Provo përsëri</Text>
@@ -622,7 +627,7 @@ export default function PlayersScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -638,7 +643,7 @@ export default function PlayersScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -652,7 +657,7 @@ export default function PlayersScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -670,7 +675,7 @@ export default function PlayersScreen() {
               <Pressable
                 onPress={() => router.push('/player-statistics')}
                 accessibilityRole="button"
-                accessibilityLabel="Statistikat"
+                accessibilityLabel={tr('Statistikat')}
                 style={({ pressed }) => [styles.promo, styles.promoStats, pressed && styles.pressed]}
               >
                 <Text style={styles.promoTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
@@ -685,7 +690,7 @@ export default function PlayersScreen() {
               <Pressable
                 onPress={() => router.push('/coach-ratings')}
                 accessibilityRole="button"
-                accessibilityLabel="Vlerësimet"
+                accessibilityLabel={tr('Vlerësimet')}
                 style={({ pressed }) => [styles.promo, styles.promoRatings, pressed && styles.pressed]}
               >
                 <Text style={styles.promoTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>

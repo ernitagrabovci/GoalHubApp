@@ -17,6 +17,7 @@ import { Elevation, Fonts, LightColors, Radius } from '@/constants/theme';
 import { useAppColors } from '@/lib/app-theme';
 import { Easings, Motion, useReducedMotion } from '@/lib/motion';
 import { I, scaled } from '@/lib/responsive';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The filter box the list screens share: a button showing the current choice
@@ -48,6 +49,7 @@ export function FilterSelect({
   textStyle,
   minWidth = 170,
 }: Props) {
+  const { tr } = useLanguage();
   const colors = useAppColors(LightColors);
   const reduced = useReducedMotion();
   const { width: windowWidth } = useWindowDimensions();
@@ -87,7 +89,7 @@ export function FilterSelect({
       <AnimatedPressable
         onPress={toggle}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         accessibilityState={{ expanded: open }}
         hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
         style={({ pressed }) => [boxStyle, pressed && styles.pressed]}
@@ -109,7 +111,7 @@ export function FilterSelect({
             style={StyleSheet.absoluteFill}
             onPress={() => setOpen(false)}
             accessibilityRole="button"
-            accessibilityLabel="Mbylle filtrin"
+            accessibilityLabel={tr('Mbylle filtrin')}
           />
           <Animated.View
             style={[

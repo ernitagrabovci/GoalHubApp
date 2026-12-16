@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api/errors';
 import { updatePlayerHealth } from '@/lib/api/players';
 import type { ApiPlayer } from '@/lib/api/types';
 import { I, scaled } from '@/lib/responsive';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The health-status picker behind the player's status pill. Calls
@@ -50,6 +51,7 @@ export function HealthStatusModal({
   onUpdated: (player: ApiPlayer) => void;
   onUnauthorized: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [saving, setSaving] = useState<string | null>(null);
@@ -97,7 +99,7 @@ export function HealthStatusModal({
           onPress={() => !saving && onClose()}
           disabled={saving != null}
           accessibilityRole="button"
-          accessibilityLabel="Mbylle dritaren"
+          accessibilityLabel={tr('Mbylle dritaren')}
         />
 
         <View style={styles.card}>
@@ -116,7 +118,7 @@ export function HealthStatusModal({
                   onPress={() => choose(option.value)}
                   disabled={saving != null}
                   accessibilityRole="button"
-                  accessibilityLabel={option.label}
+                  accessibilityLabel={tr(option.label)}
                   accessibilityState={{ selected: active, disabled: saving != null }}
                   style={({ pressed }) => [styles.option, pressed && styles.pressed]}
                 >

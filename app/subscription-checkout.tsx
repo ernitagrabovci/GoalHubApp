@@ -1,8 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { ActivityIndicator,
+  Linking,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 
@@ -16,6 +29,8 @@ import { useSession } from '@/lib/session';
 import { needsPaymentSetup, needsSubscription } from '@/lib/subscription-access';
 import { useTheme } from '@/lib/theme';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Paddle checkout embedded from the web app. The API mints a signed URL that
@@ -47,6 +62,7 @@ type Phase = 'loading' | 'error' | 'checkout' | 'activating' | 'slow';
 const POLL_DELAYS = [0, 2000, 5000, 10000, 15000, 20000, 25000, 30000];
 
 export default function SubscriptionCheckoutScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -99,6 +115,9 @@ export default function SubscriptionCheckoutScreen() {
 
   useEffect(() => {
     if (!finishedRef.current || status !== 'signedOut') return;
+    // Drop the gated screens from history first, so signing back in lands on
+    // the dashboard with no stale plan picker underneath.
+    router.dismissAll();
     router.replace('/login');
   }, [status, router]);
 
@@ -200,7 +219,7 @@ export default function SubscriptionCheckoutScreen() {
       }
 
       if (data.type === 'subscription:error') {
-        Alert.alert('Pagesa nuk u përfundua', data.message || 'Provo përsëri.');
+        appAlert('Pagesa nuk u përfundua', data.message || 'Provo përsëri.');
       }
     },
     [pollStatus, router],
@@ -231,7 +250,7 @@ export default function SubscriptionCheckoutScreen() {
           onPress={() => router.back()}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Kthehu prapa"
+          accessibilityLabel={tr('Kthehu prapa')}
           style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
         >
           <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

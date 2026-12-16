@@ -2,12 +2,10 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,9 +15,12 @@ import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
 import { Fonts } from '@/constants/theme';
 import { deactivateAccount } from '@/lib/api/account';
 import { ApiError } from '@/lib/api/errors';
+import { useLanguage } from '@/lib/i18n';
 import { I, scaled } from '@/lib/responsive';
 import { useSession, type SessionUser } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
+import { appAlert } from '@/lib/app-alert';
 
 /**
  * Cilësimet e llogarisë — one shell (light #F7F9F8 canvas, pinned header) over
@@ -203,9 +204,10 @@ function AdminAccountBody({ user }: { user: SessionUser }) {
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
   const { signOut, updateProfile, changePassword } = useSession();
+  const { lang, setLang } = useLanguage();
 
   const [fullName, setFullName] = useState(user.name);
-  const [language, setLanguage] = useState(user.language === 'en' ? 'English' : 'Shqip');
+  const [language, setLanguage] = useState(lang === 'en' ? 'English' : 'Shqip');
   const [profileMsg, setProfileMsg] = useState<Msg | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -232,12 +234,16 @@ function AdminAccountBody({ user }: { user: SessionUser }) {
     }
     setSavingProfile(true);
     setProfileMsg(null);
+    const nextLang = language === 'English' ? 'en' : 'sq';
     updateProfile({
       name: fullName,
       email: user.email,
-      language: language === 'English' ? 'en' : 'sq',
+      language: nextLang,
     })
-      .then(() => setProfileMsg({ text: 'Profili u ruajt.', ok: true }))
+      .then(() => {
+        setLang(nextLang);
+        setProfileMsg({ text: 'Profili u ruajt.', ok: true });
+      })
       .catch((e) => {
         if (handleAuth(e)) {
           signOut();
@@ -428,7 +434,7 @@ function TrainerAccountBody({ user }: { user: SessionUser }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const alertError = (e: unknown) =>
-    Alert.alert(
+    appAlert(
       'Veprimi dështoi',
       e instanceof ApiError && e.status !== 0 && e.message
         ? e.message
@@ -438,7 +444,7 @@ function TrainerAccountBody({ user }: { user: SessionUser }) {
   /* Deactivating is reversible: it flips the flag, then the session ends. */
   const onDeactivate = () => {
     if (!token || dangerBusy) return;
-    Alert.alert(
+    appAlert(
       'Çaktivizo llogarinë',
       'Llogaria do të çaktivizohet dhe do të dilni. Mund ta riaktivizoni më vonë.',
       [
@@ -646,6 +652,7 @@ function TrainerAccountBody({ user }: { user: SessionUser }) {
 /* ------------------------------------------------------------------ */
 
 export default function AccountSettingsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -665,7 +672,7 @@ export default function AccountSettingsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

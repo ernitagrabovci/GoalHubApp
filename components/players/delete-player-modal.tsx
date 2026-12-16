@@ -8,6 +8,7 @@ import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-them
 import { ApiError } from '@/lib/api/errors';
 import { deletePlayer } from '@/lib/api/players';
 import { scaled } from '@/lib/responsive';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * The "Fshi lojtarin" confirmation on the administrator's player page. The API
@@ -39,6 +40,7 @@ export function DeletePlayerModal({
   onDeleted: () => void;
   onUnauthorized: () => void;
 }) {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const [saving, setSaving] = useState(false);
@@ -79,7 +81,7 @@ export function DeletePlayerModal({
           onPress={() => !saving && onClose()}
           disabled={saving}
           accessibilityRole="button"
-          accessibilityLabel="Mbylle dritaren"
+          accessibilityLabel={tr('Mbylle dritaren')}
         />
 
         <View style={styles.card}>

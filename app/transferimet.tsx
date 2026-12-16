@@ -14,6 +14,7 @@ import { positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Transferimet — opened from the "Transferimet" card on "Lista e ekipeve".
@@ -66,6 +67,7 @@ function errorText(error: unknown): string {
 }
 
 export default function TransferimetScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -193,7 +195,7 @@ export default function TransferimetScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -225,7 +227,7 @@ export default function TransferimetScreen() {
                     <Pressable
                       onPress={() => setOpenPick((cur) => (cur === 'player' ? null : 'player'))}
                       accessibilityRole="button"
-                      accessibilityLabel="Zgjidh lojtarin"
+                      accessibilityLabel={tr('Zgjidh lojtarin')}
                       style={({ pressed }) => [styles.input, styles.pickRow, pressed && styles.pressed]}
                     >
                       <Text
@@ -250,7 +252,7 @@ export default function TransferimetScreen() {
                                 key={p.id}
                                 onPress={() => pickPlayer(p)}
                                 accessibilityRole="button"
-                                accessibilityLabel={p.name ?? 'Lojtar'}
+                                accessibilityLabel={tr(p.name ?? 'Lojtar')}
                                 style={[styles.opt, active && styles.optActive]}
                               >
                                 <Text
@@ -273,7 +275,7 @@ export default function TransferimetScreen() {
                     <Pressable
                       onPress={() => setOpenPick((cur) => (cur === 'team' ? null : 'team'))}
                       accessibilityRole="button"
-                      accessibilityLabel="Zgjidh ekipin e ri"
+                      accessibilityLabel={tr('Zgjidh ekipin e ri')}
                       style={({ pressed }) => [styles.input, styles.pickRow, pressed && styles.pressed]}
                     >
                       <Text
@@ -303,7 +305,7 @@ export default function TransferimetScreen() {
                                   setSuccess(null);
                                 }}
                                 accessibilityRole="button"
-                                accessibilityLabel={t.name}
+                                accessibilityLabel={tr(t.name)}
                                 style={[styles.opt, active && styles.optActive]}
                               >
                                 <Text
@@ -329,7 +331,7 @@ export default function TransferimetScreen() {
                       onPress={submit}
                       disabled={saving}
                       accessibilityRole="button"
-                      accessibilityLabel="Transfero lojtarin"
+                      accessibilityLabel={tr('Transfero lojtarin')}
                       style={({ pressed }) => [
                         styles.goBtn,
                         saving && styles.goBtnOff,
@@ -391,7 +393,7 @@ export default function TransferimetScreen() {
                         key={p.id}
                         onPress={() => pickPlayer(p)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Zgjidh ${p.name ?? 'lojtarin'}`}
+                        accessibilityLabel={tr(`Zgjidh ${p.name ?? 'lojtarin'}`)}
                         style={({ pressed }) => [
                           styles.tr,
                           styles.trBorder,
@@ -418,7 +420,7 @@ export default function TransferimetScreen() {
                         <Pressable
                           onPress={() => pickPlayer(p)}
                           accessibilityRole="button"
-                          accessibilityLabel="Zgjidh lojtarin për transferim"
+                          accessibilityLabel={tr('Zgjidh lojtarin për transferim')}
                           hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                           style={({ pressed }) => [styles.rowBtn, pressed && styles.pressed]}
                         >
@@ -439,7 +441,7 @@ export default function TransferimetScreen() {
                       <Pressable
                         onPress={() => setReloadKey((k) => k + 1)}
                         accessibilityRole="button"
-                        accessibilityLabel="Provo përsëri"
+                        accessibilityLabel={tr('Provo përsëri')}
                         style={({ pressed }) => [styles.retryBtn, pressed && styles.pressed]}
                       >
                         <Text style={styles.retryText}>Provo përsëri</Text>

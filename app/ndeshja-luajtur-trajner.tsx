@@ -12,6 +12,7 @@ import { positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * A played match, the trainer's own view — opened from "Shiko" on the results
@@ -65,6 +66,7 @@ type StatRow = {
 };
 
 export default function TrainerPlayedMatchScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -145,7 +147,7 @@ export default function TrainerPlayedMatchScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -181,7 +183,7 @@ export default function TrainerPlayedMatchScreen() {
                   })
                 }
                 accessibilityRole="button"
-                accessibilityLabel="Edito rezultatin"
+                accessibilityLabel={tr('Edito rezultatin')}
                 style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.actionText}>Edito rezultatin</Text>
@@ -282,7 +284,7 @@ export default function TrainerPlayedMatchScreen() {
               <Pressable
                 onPress={() => router.push({ pathname: '/cakto-formacion', params: fixture })}
                 accessibilityRole="button"
-                accessibilityLabel="Edito formacionin"
+                accessibilityLabel={tr('Edito formacionin')}
                 style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
               >
                 <Text style={styles.actionText}>Edito formacionin</Text>

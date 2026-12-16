@@ -1,8 +1,9 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, type TextProps } from 'react-native';
 
 import { Fonts, type ThemeColors } from '@/constants/theme';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { useThemedStyles } from '@/lib/theme';
+import { Text } from '@/components/dashboard/dashboard-text';
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;

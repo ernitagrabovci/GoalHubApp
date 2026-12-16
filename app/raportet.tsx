@@ -14,6 +14,7 @@ import { POSITIONS, positionLabel } from '@/lib/player-position';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Raportet — opened from the "Shiko të gjithë" footer of the Raportet card
@@ -178,6 +179,7 @@ function MiniBar({ pct, color, width }: { pct: number; color: string; width: num
 }
 
 export default function ReportsScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -312,7 +314,7 @@ export default function ReportsScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -339,7 +341,7 @@ export default function ReportsScreen() {
             <View style={styles.twoCol}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Raportet e ndeshjeve"
+                accessibilityLabel={tr('Raportet e ndeshjeve')}
                 onPress={() => router.push('/raporti-ndeshjeve')}
                 style={({ pressed }) => [styles.promo, styles.promoMatches, pressed && styles.pressed]}
               >
@@ -354,7 +356,7 @@ export default function ReportsScreen() {
 
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Raportet e pagesave"
+                accessibilityLabel={tr('Raportet e pagesave')}
                 onPress={() => router.push('/raporti-pagesave')}
                 style={({ pressed }) => [styles.promo, styles.promoPayments, pressed && styles.pressed]}
               >
@@ -375,7 +377,7 @@ export default function ReportsScreen() {
                   key={key}
                   onPress={() => setOpenFilter((cur) => (cur === key ? null : key))}
                   accessibilityRole="button"
-                  accessibilityLabel={`Filtro: ${filterLabel(key)}`}
+                  accessibilityLabel={tr(`Filtro: ${filterLabel(key)}`)}
                   style={({ pressed }) => [
                     styles.filterBox,
                     openFilter === key && styles.filterBoxOpen,
@@ -410,7 +412,7 @@ export default function ReportsScreen() {
                       key={String(item.value)}
                       onPress={() => applyFilter(openFilter, item.value)}
                       accessibilityRole="button"
-                      accessibilityLabel={item.label}
+                      accessibilityLabel={tr(item.label)}
                       hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                       style={({ pressed }) => [
                         styles.filterChip,
@@ -510,7 +512,7 @@ export default function ReportsScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -535,7 +537,7 @@ export default function ReportsScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -551,7 +553,7 @@ export default function ReportsScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -565,7 +567,7 @@ export default function ReportsScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={11}
                   style={({ pressed }) => [
                     styles.pagerArrow,

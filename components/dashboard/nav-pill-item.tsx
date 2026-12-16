@@ -9,6 +9,7 @@ import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-them
 import { Fonts } from '@/constants/theme';
 import { useNavFocus } from '@/lib/motion';
 import { scaled } from '@/lib/responsive';
+import { useLanguage } from '@/lib/i18n';
 
 type MciName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -34,6 +35,7 @@ export function NavPillItem({
   iconSize = 21,
   labelSize = 11,
 }: Props) {
+  const { tr } = useLanguage();
   const C = useAppColors(NavC);
   const styles = usePaletteStyles(createStyles, C);
   const { iconStyle, capsuleStyle } = useNavFocus(focused);
@@ -44,7 +46,7 @@ export function NavPillItem({
       onPress={onPress}
       style={styles.wrap}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ selected: focused }}
     >
       <View style={styles.item}>

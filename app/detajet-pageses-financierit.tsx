@@ -13,6 +13,7 @@ import { dmy, monthLabel, payMethod, STATUS_TONE, statusLabel, usd } from '@/lib
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One membership quota — opened from "Shiko" on the financier's Kuotat e
@@ -43,6 +44,7 @@ const C_LIGHT = {
 };
 
 export default function FinancierPaymentDetailScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -120,7 +122,7 @@ export default function FinancierPaymentDetailScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />

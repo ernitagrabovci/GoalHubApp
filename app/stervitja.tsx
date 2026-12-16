@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -26,6 +26,8 @@ import {
   type AttendanceStatus,
 } from '@/lib/trainings';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Stërvitja — one session in full, opened from the "Shiko" button on a row of
@@ -72,6 +74,7 @@ const COLS: { key: keyof AttendanceRow; label: string; width: number }[] = [
 ];
 
 export default function TrainingScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -144,7 +147,7 @@ export default function TrainingScreen() {
           router.replace('/login');
           return;
         }
-        Alert.alert(
+        appAlert(
           'Veprimi dështoi',
           e instanceof ApiError && e.status !== 0 && e.message
             ? e.message
@@ -165,7 +168,7 @@ export default function TrainingScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -197,7 +200,7 @@ export default function TrainingScreen() {
             <Pressable
               onPress={() => setEditing(true)}
               accessibilityRole="button"
-              accessibilityLabel="Edito stërvitjen"
+              accessibilityLabel={tr('Edito stërvitjen')}
               style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
             >
               <MaterialCommunityIcons name="pencil" size={I(14)} color={C.textText} />
@@ -276,7 +279,7 @@ export default function TrainingScreen() {
                     })
                   }
                   accessibilityRole="button"
-                  accessibilityLabel="Edito prezencën"
+                  accessibilityLabel={tr('Edito prezencën')}
                   hitSlop={{ top: 7, bottom: 7, left: 4, right: 4 }}
                   style={({ pressed }) => [styles.editSmall, pressed && styles.pressed]}
                 >

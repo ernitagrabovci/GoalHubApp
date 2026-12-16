@@ -1,5 +1,8 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import {
+  useCallback,
+  useState,
+} from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -8,7 +11,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +27,7 @@ import { scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { postAuthLanding, type SubscriptionSnapshot } from '@/lib/subscription-access';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { TextInput } from '@/components/ui/translated-text-input';
 
 /**
  * Self-service signup. Creates an administrator account plus a 14-day-trial
@@ -83,10 +86,14 @@ export default function SignupScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Already signed in (e.g. restored from storage) — skip the form.
-  useEffect(() => {
-    if (user) router.replace('/');
-  }, [user, router]);
+  // Already signed in (e.g. restored from storage) — skip the form. Focus-only:
+  // this screen stays mounted under pushed screens (the payment flow), and a
+  // session refresh there must not steal navigation from the screen on top.
+  useFocusEffect(
+    useCallback(() => {
+      if (user) router.replace('/');
+    }, [user, router])
+  );
 
   const goToLogin = () => {
     if (router.canGoBack()) router.back();

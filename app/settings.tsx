@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -108,16 +108,13 @@ export default function SettingsScreen() {
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang, setLang, tr } = useLanguage();
   const { user, signOut } = useSession();
   const { isDark, setTheme } = useTheme();
+  const [langOpen, setLangOpen] = useState(false);
 
   const rows = ROWS.filter((row) => !row.roles || (!!user && row.roles.includes(user.role)));
-
-  const themeOptions = [
-    { mode: 'light' as const, icon: 'white-balance-sunny' as const, labelKey: 'settings.light' },
-    { mode: 'dark' as const, icon: 'weather-night' as const, labelKey: 'settings.dark' },
-  ];
+  const currentLanguage = LANGUAGE_OPTIONS.find((o) => o.code === lang) ?? LANGUAGE_OPTIONS[0];
 
   const go = (route?: string) => {
     if (route) router.push(route as never);
@@ -195,43 +192,114 @@ export default function SettingsScreen() {
               <Text style={styles.appearanceTitle}>{t('settings.appearance')}</Text>
             </View>
 
-            <View style={styles.themeRow}>
-              {themeOptions.map((option) => {
-                const active = (option.mode === 'dark') === isDark;
-                return (
-                  <Pressable
-                    key={option.mode}
-                    onPress={() => setTheme(option.mode)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={t(option.labelKey)}
-                    style={({ pressed }) => [
-                      styles.themeOption,
-                      active && styles.themeOptionActive,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <MaterialCommunityIcons
-                      name={option.icon}
-                      size={I(20)}
-                      color={active ? C.greenText : C.textText}
-                    />
-                    <Text
-                      style={[styles.themeOptionText, active && styles.themeOptionTextActive]}
-                    >
-                      {t(option.labelKey)}
-                    </Text>
-                    {active ? (
-                      <MaterialCommunityIcons
-                        name="check-circle"
-                        size={I(17)}
-                        color={C.greenText}
-                      />
-                    ) : null}
-                  </Pressable>
-                );
-              })}
+            <View style={styles.appearanceControl}>
+              <Pressable
+                onPress={() => setTheme('light')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: !isDark }}
+                accessibilityLabel={t('settings.light')}
+              >
+                <Text
+                  style={[styles.appearanceOption, !isDark && styles.appearanceOptionActive]}
+                >
+                  {t('settings.light')}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setTheme(isDark ? 'light' : 'dark')}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: isDark }}
+                accessibilityLabel={t('settings.appearance')}
+                style={({ pressed }) => [
+                  styles.toggle,
+                  { backgroundColor: isDark ? C.greenText : C.dividerBorder },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={[styles.toggleKnob, isDark ? styles.toggleKnobOn : styles.toggleKnobOff]} />
+              </Pressable>
+
+              <Pressable
+                onPress={() => setTheme('dark')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isDark }}
+                accessibilityLabel={t('settings.dark')}
+              >
+                <Text
+                  style={[styles.appearanceOption, isDark && styles.appearanceOptionActive]}
+                >
+                  {t('settings.dark')}
+                </Text>
+              </Pressable>
             </View>
+          </View>
+
+          {/* Language — Albanian by default, English available to every role */}
+          <View style={styles.appearanceCard}>
+            <View style={styles.appearanceHead}>
+              <MaterialCommunityIcons
+                name="translate"
+                size={I(21)}
+                color={C.textText}
+                style={styles.rowIcon}
+              />
+              <Text style={styles.appearanceTitle}>{t('settings.language')}</Text>
+            </View>
+
+            <Pressable
+              onPress={() => setLangOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: langOpen }}
+              accessibilityLabel={t('settings.language')}
+              style={({ pressed }) => [styles.dropdownTrigger, pressed && styles.pressed]}
+            >
+              <Text style={styles.dropdownValue}>{tr(currentLanguage.label)}</Text>
+              <MaterialCommunityIcons
+                name={langOpen ? 'chevron-up' : 'chevron-down'}
+                size={I(20)}
+                color={C.textText}
+              />
+            </Pressable>
+
+            {langOpen ? (
+              <View style={styles.dropdownMenu}>
+                {LANGUAGE_OPTIONS.map((option, index) => {
+                  const active = lang === option.code;
+                  return (
+                    <Pressable
+                      key={option.code}
+                      onPress={() => {
+                        setLang(option.code);
+                        setLangOpen(false);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={tr(option.label)}
+                      style={({ pressed }) => [
+                        styles.dropdownItem,
+                        index > 0 && styles.preferenceDivider,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          active && styles.dropdownItemTextActive,
+                        ]}
+                      >
+                        {tr(option.label)}
+                      </Text>
+                      {active ? (
+                        <MaterialCommunityIcons name="check" size={I(18)} color={C.greenText} />
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -251,6 +319,11 @@ export default function SettingsScreen() {
     </SafeAreaView>
   );
 }
+
+const LANGUAGE_OPTIONS = [
+  { code: 'sq' as const, label: 'Shqip' },
+  { code: 'en' as const, label: 'English' },
+];
 
 const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(scaled({
   safe: {
@@ -354,38 +427,104 @@ const createStyles = (C: AppColorsOf<typeof C_LIGHT>) => StyleSheet.create(scale
     color: C.textText,
   },
 
-  themeRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 12,
-  },
-
-  themeOption: {
-    flex: 1,
-    minHeight: 48,
+  appearanceControl: {
+    marginTop: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 16,
+  },
+
+  appearanceOption: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: C.textText,
+  },
+
+  appearanceOptionActive: {
+    color: C.greenText,
+  },
+
+  toggle: {
+    width: 48,
+    height: 26,
+    borderRadius: 999,
+    justifyContent: 'center',
+  },
+
+  toggleKnob: {
+    position: 'absolute',
+    top: 3,
+    width: 20,
+    height: 20,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 1,
+    elevation: 2,
+  },
+
+  toggleKnobOn: {
+    right: 3,
+  },
+
+  toggleKnobOff: {
+    left: 3,
+  },
+
+  dropdownTrigger: {
+    marginTop: 12,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
     borderWidth: 2,
     borderColor: C.cardBorderBorder,
     borderRadius: 5,
   },
 
-  themeOptionActive: {
-    backgroundColor: C.greenSoftFill,
-    borderColor: C.greenLineBorder,
+  dropdownValue: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: C.textText,
   },
 
-  themeOptionText: {
-    fontFamily: Fonts.bodyBold,
+  dropdownMenu: {
+    marginTop: 8,
+    borderWidth: 2,
+    borderColor: C.cardBorderBorder,
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+
+  dropdownItem: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+  },
+
+  dropdownItemText: {
+    fontFamily: Fonts.body,
     fontSize: 15,
     lineHeight: 20,
     color: C.textText,
   },
 
-  themeOptionTextActive: {
+  dropdownItemTextActive: {
+    fontFamily: Fonts.bodyBold,
     color: C.greenText,
+  },
+
+  preferenceDivider: {
+    borderTopWidth: 1,
+    borderTopColor: C.dividerBorder,
   },
 
   rowText: {

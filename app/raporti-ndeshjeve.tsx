@@ -16,6 +16,7 @@ import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
 import { useGlass } from '@/lib/glass';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * Raporti i ndeshjeve — opened from "Vazhdo" on the Raportet e ndeshjeve card
@@ -113,6 +114,7 @@ function pageWindow(current: number, last: number, span = 4): number[] {
 }
 
 export default function MatchReportScreen() {
+  const { tr } = useLanguage();
   const glass = useGlass();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
@@ -286,7 +288,7 @@ export default function MatchReportScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -382,7 +384,7 @@ export default function MatchReportScreen() {
                   key={key}
                   onPress={() => setOpenFilter((cur) => (cur === key ? null : key))}
                   accessibilityRole="button"
-                  accessibilityLabel={`Filtro: ${filterLabel(key)}`}
+                  accessibilityLabel={tr(`Filtro: ${filterLabel(key)}`)}
                   style={({ pressed }) => [
                     styles.filterBox,
                     openFilter === key && styles.filterBoxOpen,
@@ -417,7 +419,7 @@ export default function MatchReportScreen() {
                       key={String(item.value)}
                       onPress={() => applyFilter(openFilter, item.value)}
                       accessibilityRole="button"
-                      accessibilityLabel={item.label}
+                      accessibilityLabel={tr(item.label)}
                       hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
                       style={({ pressed }) => [
                         styles.filterChip,
@@ -496,7 +498,7 @@ export default function MatchReportScreen() {
                   <Pressable
                     onPress={retry}
                     accessibilityRole="button"
-                    accessibilityLabel="Provo përsëri"
+                    accessibilityLabel={tr('Provo përsëri')}
                     style={({ pressed }) => [styles.stateRetry, pressed && styles.pressed]}
                   >
                     <Text style={styles.stateRetryText}>Provo përsëri</Text>
@@ -521,7 +523,7 @@ export default function MatchReportScreen() {
                   onPress={() => setPage(current - 1)}
                   disabled={current <= 1}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja e mëparshme"
+                  accessibilityLabel={tr('Faqja e mëparshme')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,
@@ -537,7 +539,7 @@ export default function MatchReportScreen() {
                     key={p}
                     onPress={() => setPage(p)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Faqja ${p}`}
+                    accessibilityLabel={tr(`Faqja ${p}`)}
                     style={({ pressed }) => [
                       p === current ? styles.pageSqActive : styles.pageSq,
                       pressed && styles.pressed,
@@ -551,7 +553,7 @@ export default function MatchReportScreen() {
                   onPress={() => setPage(current + 1)}
                   disabled={current >= lastPage}
                   accessibilityRole="button"
-                  accessibilityLabel="Faqja tjetër"
+                  accessibilityLabel={tr('Faqja tjetër')}
                   hitSlop={8}
                   style={({ pressed }) => [
                     styles.pagerArrow,

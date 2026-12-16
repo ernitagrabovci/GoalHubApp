@@ -9,7 +9,6 @@ import {
   BackHandler,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,9 +18,11 @@ import WebView, {
   type WebViewProps,
 } from 'react-native-webview';
 
+import { Text } from '@/components/dashboard/dashboard-text';
 import { getDrillWebUrl } from '@/lib/api/drills';
 import { ApiError } from '@/lib/api/errors';
 import { useSession } from '@/lib/session';
+import { useLanguage } from '@/lib/i18n';
 
 // react-native-webview 14 declares `Component<WebViewProps & P>` with
 // `P = undefined`, which collapses the props to `never`; widen it back.
@@ -93,6 +94,7 @@ function parseBoardMessage(data: string): BoardMessage | null {
  * truth used by the web app. The screen is locked to landscape while open.
  */
 export default function TacticalBoardScreen() {
+  const { tr } = useLanguage();
   const router = useRouter();
   const { token, signOut, status } = useSession();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -359,7 +361,7 @@ export default function TacticalBoardScreen() {
               <Pressable
                 onPress={() => setNotice(null)}
                 accessibilityRole="button"
-                accessibilityLabel="Mbylle njoftimin"
+                accessibilityLabel={tr('Mbylle njoftimin')}
                 hitSlop={6}
                 style={({ pressed }) => [styles.noticeClose, pressed && styles.pressed]}
               >

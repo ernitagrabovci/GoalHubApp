@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/dashboard/dashboard-text';
@@ -14,6 +14,8 @@ import { toInjuryRow } from '@/lib/medical';
 import { I, scaled } from '@/lib/responsive';
 import { useSession } from '@/lib/session';
 import { useAppColors, usePaletteStyles, type AppColorsOf } from '@/lib/app-theme';
+import { appAlert } from '@/lib/app-alert';
+import { useLanguage } from '@/lib/i18n';
 
 /**
  * One injury — opened from "Shiko" on the medical card's injury log. The row
@@ -77,6 +79,7 @@ function errorText(error: unknown): string {
 }
 
 export default function InjuryDetailScreen() {
+  const { tr } = useLanguage();
   const C = useAppColors(C_LIGHT);
   const styles = usePaletteStyles(createStyles, C);
   const router = useRouter();
@@ -161,7 +164,7 @@ export default function InjuryDetailScreen() {
 
   const askDelete = () => {
     if (!token || !injuryId) return;
-    Alert.alert('Fshi lëndimin', 'A jeni i sigurt që dëshironi ta fshini?', [
+    appAlert('Fshi lëndimin', 'A jeni i sigurt që dëshironi ta fshini?', [
       { text: 'Anulo', style: 'cancel' },
       {
         text: 'Fshi',
@@ -176,7 +179,7 @@ export default function InjuryDetailScreen() {
               router.replace('/login');
               return;
             }
-            Alert.alert('Nuk u fshi', errorText(e));
+            appAlert('Nuk u fshi', errorText(e));
           }
         },
       },
@@ -239,7 +242,7 @@ export default function InjuryDetailScreen() {
                 onPress={() => router.back()}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Kthehu prapa"
+                accessibilityLabel={tr('Kthehu prapa')}
                 style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="chevron-left" size={I(24)} color={C.textText} />
@@ -269,7 +272,7 @@ export default function InjuryDetailScreen() {
               <Pressable
                 onPress={() => setEditing(true)}
                 accessibilityRole="button"
-                accessibilityLabel="Edito lëndimin"
+                accessibilityLabel={tr('Edito lëndimin')}
                 style={({ pressed }) => [styles.editBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="pencil" size={I(14)} color={C.textText} />
@@ -280,7 +283,7 @@ export default function InjuryDetailScreen() {
               <Pressable
                 onPress={askDelete}
                 accessibilityRole="button"
-                accessibilityLabel="Fshi lëndimin"
+                accessibilityLabel={tr('Fshi lëndimin')}
                 style={({ pressed }) => [styles.deleteBtn, pressed && styles.pressed]}
               >
                 <MaterialCommunityIcons name="trash-can-outline" size={I(14)} color={C.redText} />
